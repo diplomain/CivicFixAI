@@ -1,0 +1,157 @@
+import { CATEGORY_LABELS, STATUS_META, WARDS, DEPARTMENT_MAPPING } from "../utils.js";
+import { Filter, RotateCcw, Calendar, Search, Building2, MapPin, AlertCircle } from "lucide-react";
+
+const DEFAULT_FEED_STATUSES = ["OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED"];
+
+export default function FilterBar({
+  filters,
+  onChange,
+  onReset,
+  showDate = true,
+  allowedStatuses = DEFAULT_FEED_STATUSES,
+  showSearch = true,
+}) {
+  const set = (key, value) => onChange({ ...filters, [key]: value || "", page: 1 });
+
+  const selectCls =
+    "w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 shadow-inner outline-none transition focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50 backdrop-blur-md cursor-pointer";
+
+  const statusOptions = Object.entries(STATUS_META).filter(
+    ([k]) => !allowedStatuses || allowedStatuses.includes(k)
+  );
+
+  const departments = Array.from(new Set(Object.values(DEPARTMENT_MAPPING)));
+
+  const hasActiveFilters =
+    Boolean(filters.category || filters.status || filters.priority || filters.ward || filters.q || filters.from || filters.to || filters.department);
+
+  return (
+    <div className="cf-glass sticky top-[80px] z-30 rounded-3xl border border-white/15 bg-[#0C162B]/85 p-4 shadow-2xl backdrop-blur-2xl mb-6">
+      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+        {/* Search */}
+        {showSearch && (
+          <div className="relative">
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-cyan-400" />
+            <input
+              type="text"
+              placeholder="Search keyword..."
+              className={`${selectCls} pl-8.5`}
+              value={filters.q || ""}
+              onChange={(e) => set("q", e.target.value)}
+            />
+          </div>
+        )}
+
+        {/* Category */}
+        <select
+          aria-label="Filter by category"
+          className={selectCls}
+          value={filters.category || ""}
+          onChange={(e) => set("category", e.target.value)}
+        >
+          <option value="">All Categories</option>
+          {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+
+        {/* Status */}
+        <select
+          aria-label="Filter by status"
+          className={selectCls}
+          value={filters.status || ""}
+          onChange={(e) => set("status", e.target.value)}
+        >
+          <option value="">All Statuses</option>
+          {statusOptions.map(([k, v]) => (
+            <option key={k} value={k}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+
+        {/* Priority */}
+        <select
+          aria-label="Filter by priority"
+          className={selectCls}
+          value={filters.priority || ""}
+          onChange={(e) => set("priority", e.target.value)}
+        >
+          <option value="">All Priorities</option>
+          <option value="CRITICAL">Critical Priority</option>
+          <option value="HIGH">High Priority</option>
+          <option value="MEDIUM">Medium Priority</option>
+          <option value="LOW">Low Priority</option>
+        </select>
+
+        {/* Ward */}
+        <select
+          aria-label="Filter by ward"
+          className={selectCls}
+          value={filters.ward || ""}
+          onChange={(e) => set("ward", e.target.value)}
+        >
+          <option value="">All Wards</option>
+          {WARDS.map((w) => (
+            <option key={w} value={w}>
+              {w}
+            </option>
+          ))}
+        </select>
+
+        {/* Department */}
+        <select
+          aria-label="Filter by department"
+          className={selectCls}
+          value={filters.department || ""}
+          onChange={(e) => set("department", e.target.value)}
+        >
+          <option value="">All Departments</option>
+          {departments.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Date Pickers + Reset bar */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {showDate && (
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1 text-[11px] font-bold text-slate-300">
+                <Calendar className="h-3.5 w-3.5 text-cyan-400" /> Date:
+              </span>
+              <input
+                type="date"
+                className="h-8 rounded-xl border border-white/15 bg-white/5 px-2 text-xs text-white outline-none focus:border-cyan-400 backdrop-blur-md"
+                value={filters.from || ""}
+                onChange={(e) => set("from", e.target.value)}
+              />
+              <span className="text-slate-400">to</span>
+              <input
+                type="date"
+                className="h-8 rounded-xl border border-white/15 bg-white/5 px-2 text-xs text-white outline-none focus:border-cyan-400 backdrop-blur-md"
+                value={filters.to || ""}
+                onChange={(e) => set("to", e.target.value)}
+              />
+            </div>
+          )}
+        </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset Filters
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
