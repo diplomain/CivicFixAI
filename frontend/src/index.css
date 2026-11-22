@@ -1881,3 +1881,120 @@ td, th {
   .cf-orb { animation: none; }
 }
 
+
+/* ==========================================================
+   MULTILINGUAL & INDIAN SCRIPT FONT SYSTEM
+   ========================================================== */
+:root {
+  --font-fallback: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html[lang="kn"] body, [lang="kn"] {
+  font-family: 'Noto Sans Kannada', var(--font-fallback);
+}
+html[lang="te"] body, [lang="te"] {
+  font-family: 'Noto Sans Telugu', var(--font-fallback);
+}
+html[lang="ta"] body, [lang="ta"] {
+  font-family: 'Noto Sans Tamil', var(--font-fallback);
+}
+html[lang="ml"] body, [lang="ml"] {
+  font-family: 'Noto Sans Malayalam', var(--font-fallback);
+}
+html[lang="hi"] body, html[lang="mr"] body, html[lang="sa"] body, [lang="hi"], [lang="mr"], [lang="sa"] {
+  font-family: 'Noto Sans Devanagari', var(--font-fallback);
+}
+html[lang="bn"] body, html[lang="as"] body, [lang="bn"], [lang="as"] {
+  font-family: 'Noto Sans Bengali', var(--font-fallback);
+}
+html[lang="gu"] body, [lang="gu"] {
+  font-family: 'Noto Sans Gujarati', var(--font-fallback);
+}
+html[lang="pa"] body, [lang="pa"] {
+  font-family: 'Noto Sans Gurmukhi', var(--font-fallback);
+}
+html[lang="or"] body, [lang="or"] {
+  font-family: 'Noto Sans Oriya', var(--font-fallback);
+}
+html[lang="ur"] body, [lang="ur"] {
+  font-family: 'Noto Nastaliq Urdu', Tahoma, 'Noto Sans Arabic', var(--font-fallback);
+}
+
+/* RTL layout adjustments for Urdu */
+[dir="rtl"] {
+  text-align: right;
+}
+[dir="rtl"] .dropdown-right {
+  right: auto;
+  left: 0;
+}
+
+/* ==========================================================
+   PROGRESSIVE WEB APP (PWA) & ANDROID / OPPO F11 PRO OPTIMIZATION
+   ========================================================== */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Prevent unwanted pull-to-refresh or rubber-banding inside standalone app */
+html, body {
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Android Standalone Display Mode adjustments */
+@media all and (display-mode: standalone) {
+  /* Prevent accidental text selection on UI chrome while running as native app */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* Safe padding for Android navigation gestures & camera boundary */
+  header.cf-navbar {
+    padding-top: max(env(safe-area-inset-top, 0px), 8px);
+  }
+}
+
+/* Touch targets: comfortable 44px minimum for mobile finger navigation */
+button, input, select, textarea, a.cf-button, a.btn {
+  touch-action: manipulation;
+}
+
+/* PWA Animation utilities */
+@keyframes pwaSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pwaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: pwaSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: pwaFadeIn 0.25s ease-out forwards;
+}

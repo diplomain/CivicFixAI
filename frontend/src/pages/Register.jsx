@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiError, WARDS } from "../utils.js";
 import AuthShell from "../components/AuthShell.jsx";
@@ -26,6 +27,7 @@ function getPasswordStrength(pass) {
 }
 
 export default function Register() {
+  const { t, i18n } = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -47,11 +49,11 @@ export default function Register() {
 
   const validate = () => {
     const e = {};
-    if (form.name.trim().length < 2) e.name = "Full name must be at least 2 characters";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
-    if (form.password.length < 6) e.password = "Password must be at least 6 characters";
-    if (form.confirm !== form.password) e.confirm = "Passwords do not match";
-    if (form.phone && !/^[+\d][\d\s-]{7,14}$/.test(form.phone)) e.phone = "Enter a valid phone number";
+    if (form.name.trim().length < 2) e.name = t("auth.validation.nameRequired", "Full name must be at least 2 characters");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t("auth.validation.validEmail", "Enter a valid email address");
+    if (form.password.length < 6) e.password = t("auth.validation.minPassword", "Password must be at least 6 characters");
+    if (form.confirm !== form.password) e.confirm = t("auth.validation.passwordsMatch", "Passwords do not match");
+    if (form.phone && !/^[+\d][\d\s-]{7,14}$/.test(form.phone)) e.phone = t("auth.validation.validPhone", "Enter a valid phone number");
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -69,6 +71,7 @@ export default function Register() {
         role: "USER",
         phone: form.phone.trim() || undefined,
         ward: form.ward || undefined,
+        preferredLanguage: i18n.language || "en",
       });
       navigate("/dashboard", { replace: true });
     } catch (err) {
@@ -87,13 +90,13 @@ export default function Register() {
 
   return (
     <AuthShell
-      title="Create Citizen Account"
-      subtitle="Join the smart city civic action registry to report, track, and resolve neighborhood issues"
+      title={t("auth.registerTitle", "Create Citizen Account")}
+      subtitle={t("auth.registerSubtitle", "Join the smart city civic action registry to report, track, and resolve neighborhood issues")}
       footer={
-        <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          Already registered?{" "}
-          <Link to="/login" className="font-bold text-blue-600 hover:underline dark:text-blue-400">
-            Log in to portal →
+        <p className="mt-6 text-center text-xs text-slate-300">
+          {t("auth.alreadyRegistered", "Already registered?")}{" "}
+          <Link to="/login" className="font-bold text-cyan-400 hover:underline">
+            {t("auth.loginLink", "Log in to portal →")}
           </Link>
         </p>
       }
@@ -106,15 +109,15 @@ export default function Register() {
 
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="rname">
-            Full Name *
+          <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="rname">
+            {t("auth.fullNameLabel", "Full Name")} *
           </label>
           <div className="relative">
             <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               id="rname"
               className={`${inputCls("name")} pl-9.5`}
-              placeholder="e.g. Priya Sharma"
+              placeholder={t("auth.fullNamePlaceholder", "e.g. Priya Sharma")}
               value={form.name}
               onChange={set("name")}
             />
@@ -123,8 +126,8 @@ export default function Register() {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="remail">
-            Email Address *
+          <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="remail">
+            {t("auth.emailLabel", "Email Address")} *
           </label>
           <div className="relative">
             <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
@@ -132,7 +135,7 @@ export default function Register() {
               id="remail"
               type="email"
               className={`${inputCls("email")} pl-9.5`}
-              placeholder="you@domain.com"
+              placeholder={t("auth.emailPlaceholder", "you@domain.com")}
               value={form.email}
               onChange={set("email")}
             />
@@ -142,8 +145,8 @@ export default function Register() {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="rpass">
-              Password *
+            <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="rpass">
+              {t("auth.passwordLabel", "Password")} *
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
@@ -151,7 +154,7 @@ export default function Register() {
                 id="rpass"
                 type={showPass ? "text" : "password"}
                 className={`${inputCls("password")} pl-9.5`}
-                placeholder="Min 6 chars"
+                placeholder={t("auth.passwordPlaceholder", "Min 6 chars")}
                 value={form.password}
                 onChange={set("password")}
               />
@@ -160,8 +163,8 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="rconfirm">
-              Confirm Password *
+            <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="rconfirm">
+              {t("auth.confirmPasswordLabel", "Confirm Password")} *
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
@@ -169,7 +172,7 @@ export default function Register() {
                 id="rconfirm"
                 type={showPass ? "text" : "password"}
                 className={`${inputCls("confirm")} pl-9.5`}
-                placeholder="Re-type password"
+                placeholder={t("auth.confirmPasswordPlaceholder", "Re-type password")}
                 value={form.confirm}
                 onChange={set("confirm")}
               />
@@ -181,11 +184,11 @@ export default function Register() {
         {/* Password Strength Indicator */}
         {form.password && (
           <div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Security Strength:</span>
-              <span className="font-semibold text-slate-700 dark:text-slate-200">{strength.label}</span>
+              <span className="font-semibold text-slate-200">{strength.label}</span>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
               <div
                 className={`h-full transition-all duration-300 ${strength.color}`}
                 style={{ width: `${strength.percent}%` }}
@@ -196,15 +199,15 @@ export default function Register() {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="rphone">
-              Phone Number (Optional)
+            <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="rphone">
+              {t("auth.phoneLabel", "Phone Number (Optional)")}
             </label>
             <div className="relative">
               <Phone className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <input
                 id="rphone"
                 className={`${inputCls("phone")} pl-9.5`}
-                placeholder="+91 98xxxxxx"
+                placeholder={t("auth.phonePlaceholder", "+91 98xxxxxx")}
                 value={form.phone}
                 onChange={set("phone")}
               />
@@ -213,8 +216,8 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300" htmlFor="rward">
-              Local Municipal Ward
+            <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="rward">
+              {t("auth.wardLabel", "Local Municipal Ward")}
             </label>
             <div className="relative">
               <select
@@ -223,7 +226,7 @@ export default function Register() {
                 value={form.ward}
                 onChange={set("ward")}
               >
-                <option value="">Select Ward</option>
+                <option value="">{t("auth.selectWard", "Select Ward")}</option>
                 {WARDS.map((w) => (
                   <option key={w} value={w}>
                     {w}
@@ -240,10 +243,10 @@ export default function Register() {
           className="mt-2 w-full cf-button flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/30"
         >
           {busy ? (
-            <span>Registering account…</span>
+            <span>{t("auth.creatingAccount", "Registering account…")}</span>
           ) : (
             <>
-              <span>Complete Citizen Registration</span>
+              <span>{t("auth.registerBtn", "Complete Citizen Registration")}</span>
               <ArrowRight className="h-4 w-4" />
             </>
           )}

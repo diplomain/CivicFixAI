@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import StatCard from "../components/StatCard.jsx";
@@ -98,6 +99,7 @@ function getTimelineIndex(status) {
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { user, isAdmin, isEngineer } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -317,15 +319,15 @@ export default function Dashboard() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-black text-white sm:text-3xl">
-                    Welcome back, <span className="grad-text">{user?.name || "Citizen"}</span>
+                    {t("common.welcome", "Welcome back")}, <span className="grad-text">{user?.name || "Citizen"}</span>
                   </h1>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-0.5 text-xs font-bold text-blue-400">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
-                    Live Sync
+                    {t("dashboard.liveSync", "Live Sync")}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-400 sm:text-sm">
-                  {user?.ward ? `Assigned to ${user.ward}` : "Bengaluru Metropolitan Civic Network"} · Citizen Grievance Portal
+                  {user?.ward ? `Assigned to ${user.ward}` : "Bengaluru Metropolitan Civic Network"} · {t("dashboard.portalName", "Citizen Grievance Portal")}
                 </p>
 
                 {/* Gamification Points & Badges preview */}
@@ -335,7 +337,7 @@ export default function Dashboard() {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300 transition-all hover:bg-amber-500/20 cursor-pointer"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    <span>{userStats?.points || 0} Civic Points</span>
+                    <span>{userStats?.points || 0} {t("profile.civicPoints", "Civic Points")}</span>
                     <span className="text-amber-400/60">·</span>
                     <span className="underline">Rank #{userStats?.rank || "-"}</span>
                   </button>
@@ -344,7 +346,7 @@ export default function Dashboard() {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-bold text-violet-300 transition-all hover:bg-violet-500/20 cursor-pointer"
                   >
                     <Award className="h-3.5 w-3.5 text-violet-400" />
-                    <span>{userStats?.badges?.length || 0} Badges Earned</span>
+                    <span>{userStats?.badges?.length || 0} {t("profile.badgesEarned", "Badges Earned")}</span>
                   </button>
                 </div>
               </div>
@@ -357,14 +359,14 @@ export default function Dashboard() {
                 className="cf-button inline-flex items-center gap-2 cursor-pointer shadow-xl shadow-blue-600/30"
               >
                 <PlusCircle className="h-4 w-4" />
-                <span>Report New Issue</span>
+                <span>{t("nav.reportIssue", "Report New Issue")}</span>
               </Link>
               <Link
                 to="/map"
                 className="cf-button-secondary inline-flex items-center gap-2 cursor-pointer"
               >
                 <MapPinned className="h-4 w-4 text-cyan-400" />
-                <span>Live Map</span>
+                <span>{t("dashboard.viewMap", "Live Map")}</span>
               </Link>
               {isAdmin && (
                 <Link
@@ -390,38 +392,38 @@ export default function Dashboard() {
           {/* Quick Metrics KPI Strip */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">My Reports</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.myReports", "My Reports")}</p>
               <p className="mt-1 text-2xl font-black text-white">{myIssues.length}</p>
-              <p className="mt-0.5 text-[10px] text-blue-400">Total submitted</p>
+              <p className="mt-0.5 text-[10px] text-blue-400">{t("dashboard.totalSubmitted", "Total submitted")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">In Progress</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("status.IN_PROGRESS", "In Progress")}</p>
               <p className="mt-1 text-2xl font-black text-cyan-400">
                 {myIssues.filter((i) => i.status === "IN_PROGRESS" || i.status === "ASSIGNED").length}
               </p>
-              <p className="mt-0.5 text-[10px] text-cyan-300">Under repair</p>
+              <p className="mt-0.5 text-[10px] text-cyan-300">{t("statusSub.IN_PROGRESS", "Under repair")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">Resolved</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("status.RESOLVED", "Resolved")}</p>
               <p className="mt-1 text-2xl font-black text-emerald-400">
                 {myIssues.filter((i) => i.status === "RESOLVED" || i.status === "CLOSED").length}
               </p>
-              <p className="mt-0.5 text-[10px] text-emerald-300">Fix completed</p>
+              <p className="mt-0.5 text-[10px] text-emerald-300">{t("statusSub.RESOLVED", "Fix completed")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">City Open</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.openIssues", "City Open")}</p>
               <p className="mt-1 text-2xl font-black text-amber-400">{overview?.open ?? 0}</p>
-              <p className="mt-0.5 text-[10px] text-amber-300">Awaiting fix</p>
+              <p className="mt-0.5 text-[10px] text-amber-300">{t("statusSub.OPEN", "Awaiting fix")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">City Resolved</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.resolved", "City Resolved")}</p>
               <p className="mt-1 text-2xl font-black text-blue-400">{overview?.resolved ?? 0}</p>
-              <p className="mt-0.5 text-[10px] text-blue-300">{overview?.resolvedRate ?? 0}% success rate</p>
+              <p className="mt-0.5 text-[10px] text-blue-300">{overview?.resolvedRate ?? 0}% {t("dashboard.resolutionRate", "success rate")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">Avg Fix Time</p>
+              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.avgTime", "Avg Fix Time")}</p>
               <p className="mt-1 text-2xl font-black text-violet-400">{overview?.avgResolutionDays ?? 0}d</p>
-              <p className="mt-0.5 text-[10px] text-violet-300">From submission</p>
+              <p className="mt-0.5 text-[10px] text-violet-300">{t("dashboard.fromSubmission", "From submission")}</p>
             </div>
           </div>
         </div>
@@ -432,11 +434,11 @@ export default function Dashboard() {
         <div className="mt-8 flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex flex-wrap gap-2">
             {[
-              { id: "my-reports", label: "My Reports", icon: ClipboardList, count: myIssues.length },
-              { id: "nearby", label: "Nearby Issues", icon: MapPinned, count: nearbyIssues.length },
-              { id: "activity", label: "Community Feed", icon: Activity },
-              { id: "analytics", label: "Interactive Analytics", icon: ChartNoAxesCombined },
-              { id: "leaderboard", label: "Leaderboard & Badges", icon: Trophy },
+              { id: "my-reports", label: t("dashboard.myReports", "My Reports"), icon: ClipboardList, count: myIssues.length },
+              { id: "nearby", label: t("dashboard.nearbyIssues", "Nearby Issues"), icon: MapPinned, count: nearbyIssues.length },
+              { id: "activity", label: t("dashboard.communityFeed", "Community Feed"), icon: Activity },
+              { id: "analytics", label: t("dashboard.analytics", "Interactive Analytics"), icon: ChartNoAxesCombined },
+              { id: "leaderboard", label: t("dashboard.leaderboard", "Leaderboard & Badges"), icon: Trophy },
             ].map((tab) => {
               const TabIcon = tab.icon;
               return (

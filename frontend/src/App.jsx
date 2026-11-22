@@ -5,6 +5,9 @@ import Footer from "./components/Footer.jsx";
 import ChatWidget from "./components/ChatWidget.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
+import InstallPromptBanner from "./components/InstallPromptBanner.jsx";
+import InstallModal from "./components/InstallModal.jsx";
+import UpdateNotification from "./components/UpdateNotification.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
@@ -57,6 +60,9 @@ export default function App() {
           {/* Keep application pages private */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <InstallPromptBanner />
+        <InstallModal />
+        <UpdateNotification />
       </div>
     );
   }
@@ -154,6 +160,9 @@ export default function App() {
       </main>
       <Footer />
       <ChatWidget />
+      <InstallPromptBanner />
+      <InstallModal />
+      <UpdateNotification />
     </div>
   );
 }

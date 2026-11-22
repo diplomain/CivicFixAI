@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Logo from "../components/Logo.jsx";
+import LanguageSelector from "../components/LanguageSelector.jsx";
 import CountUp from "../components/CountUp.jsx";
 import api from "../api/client.js";
 import { CATEGORY_LABELS } from "../utils.js";
@@ -180,6 +182,7 @@ const FAQS = [
 ];
 
 export default function Home() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState(null);
 
@@ -297,17 +300,18 @@ export default function Home() {
 
           {/* Action Buttons */}
           <div className="flex items-center gap-3">
+            <LanguageSelector variant="navbar" />
             <Link
               to="/login"
               className="px-4 py-2 text-xs font-bold text-slate-200 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-400/50 hover:text-white transition backdrop-blur-md"
             >
-              Sign In
+              {t("nav.login", "Sign In")}
             </Link>
             <Link
               to="/register"
               className="cf-button text-xs py-2 px-4 flex items-center gap-1.5"
             >
-              <span>Get Started</span>
+              <span>{t("nav.register", "Get Started")}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -325,18 +329,18 @@ export default function Home() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
               </span>
-              <span>Next-Gen Smart City Grievance & Infrastructure Redressal</span>
+              <span>{t("landing.badge", "Next-Gen Smart City Grievance & Infrastructure Redressal")}</span>
             </div>
 
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight sm:leading-none text-white">
-              Building Smarter Cities,{" "}
-              <span className="cf-gradient-text block sm:inline">Together.</span>
+              {t("landing.title1", "Building Smarter Cities,")}{" "}
+              <span className="cf-gradient-text block sm:inline">{t("landing.title2", "Together.")}</span>
             </h1>
 
             {/* Subtitle */}
             <p className="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              Report civic problems, connect communities and transform urban infrastructure with AI-powered intelligence.
+              {t("landing.subtitle", "Report civic problems, connect communities and transform urban infrastructure with AI-powered intelligence.")}
             </p>
 
             {/* Hero CTAs */}
@@ -346,7 +350,7 @@ export default function Home() {
                 className="cf-button text-sm flex items-center gap-2 shadow-xl shadow-blue-500/25"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>Report an Issue</span>
+                <span>{t("landing.reportBtn", "Report an Issue")}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -354,7 +358,7 @@ export default function Home() {
                 className="cf-button-secondary text-sm flex items-center gap-2"
               >
                 <Lock className="h-4 w-4 text-cyan-400" />
-                <span>Official Portal Login</span>
+                <span>{t("nav.login", "Sign In")}</span>
               </Link>
               <a
                 href="#analytics"

@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Logo from "./Logo.jsx";
-import { MapPin, Phone, ShieldCheck, Heart, Sparkles } from "lucide-react";
+import { Heart } from "lucide-react";
 
 export default function Footer() {
+  const { t } = useTranslation();
+
   return (
     <footer className="relative mt-16 border-t border-white/10 bg-[#070b18]/90 backdrop-blur-2xl text-slate-300">
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-blue-600 via-cyan-400 to-purple-600 opacity-60" />
@@ -17,34 +20,34 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Enterprise Smart City Civic Works Management platform powering transparency, AI-triage, and rapid public works resolution.
+              {t("footer.tagline", "Enterprise Smart City Civic Works Management platform powering transparency, AI-triage, and rapid public works resolution.")}
             </p>
           </div>
 
           {/* Civic Services */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-              Civic Services
+              {t("footer.services", "Civic Services")}
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li>
                 <Link to="/report" className="hover:text-cyan-400 transition">
-                  Report Civic Grievance
+                  {t("footer.reportGrievance", "Report Civic Grievance")}
                 </Link>
               </li>
               <li>
                 <Link to="/map" className="hover:text-cyan-400 transition">
-                  Interactive City Map
+                  {t("footer.interactiveMap", "Interactive City Map")}
                 </Link>
               </li>
               <li>
                 <Link to="/issues" className="hover:text-cyan-400 transition">
-                  Live Public Grievances
+                  {t("footer.liveFeed", "Live Public Grievances")}
                 </Link>
               </li>
               <li>
                 <Link to="/escalations" className="hover:text-rose-400 transition">
-                  SLA Escalation Radar
+                  {t("footer.escalations", "SLA Escalation Radar")}
                 </Link>
               </li>
             </ul>
@@ -53,27 +56,27 @@ export default function Footer() {
           {/* Governance & Departments */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-              Governance
+              {t("footer.governance", "Governance")}
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li>
                 <Link to="/departments" className="hover:text-cyan-400 transition">
-                  Municipal Departments & SLAs
+                  {t("footer.departments", "Municipal Departments & SLAs")}
                 </Link>
               </li>
               <li>
                 <Link to="/analytics" className="hover:text-cyan-400 transition">
-                  Resolution Metrics & Charts
+                  {t("footer.analytics", "Resolution Metrics & Charts")}
                 </Link>
               </li>
               <li>
                 <Link to="/about" className="hover:text-cyan-400 transition">
-                  About CivicFix AI
+                  {t("footer.about", "About CivicFix AI")}
                 </Link>
               </li>
               <li>
                 <Link to="/contact" className="hover:text-cyan-400 transition">
-                  Contact & 24/7 Helplines
+                  {t("footer.contact", "Contact & 24/7 Helplines")}
                 </Link>
               </li>
             </ul>
@@ -82,7 +85,7 @@ export default function Footer() {
           {/* Helplines summary */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-              Emergency Hotlines
+              {t("footer.emergency", "Emergency Hotlines")}
             </h4>
             <div className="space-y-1.5 text-xs text-slate-400">
               <p>BBMP Central: <span className="font-mono font-bold text-white">080-22660000</span></p>
@@ -95,9 +98,9 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <p>© 2026 CivicFix AI – Civic Works Management. All municipal rights reserved.</p>
+          <p>© 2026 CivicFix AI – Civic Works Management. {t("footer.rights", "All municipal rights reserved.")}</p>
           <p className="flex items-center gap-1">
-            Built for Smart City Public Works · Made with <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" />
+            {t("footer.builtFor", "Built for Smart City Public Works · Made with")} <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" />
           </p>
         </div>
       </div>

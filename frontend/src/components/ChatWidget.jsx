@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
@@ -206,6 +207,7 @@ export const QUESTION_BANK = [
 ];
 
 export default function ChatWidget() {
+  const { t, i18n } = useTranslation();
   const { user, isAdmin, isEngineer } = useAuth();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -231,6 +233,19 @@ export default function ChatWidget() {
   });
 
   const scrollRef = useRef(null);
+
+  // Sync welcome message on language switch if conversation hasn't started
+  useEffect(() => {
+    setHistory((prev) => {
+      if (prev.length === 1 && prev[0].id?.startsWith("msg-welcome")) {
+        return [{
+          ...prev[0],
+          text: t("chat.welcome", "Welcome to **CivicFix AI Assistant 2.0**!\n\nI am grounded in live municipal database analytics. You can ask about open issues, ward hotspots, department SLAs, or resolution statistics."),
+        }];
+      }
+      return prev;
+    });
+  }, [i18n.language, t]);
 
   useEffect(() => {
     try {
@@ -269,6 +284,7 @@ export default function ChatWidget() {
       const { data } = await api.post("/ai/chat", {
         message: text,
         history: nextHistory.map((m) => ({ role: m.role, content: m.text })),
+        language: i18n.language || "en",
       });
 
       const cardPayload = data.data || data.card;
@@ -291,7 +307,7 @@ export default function ChatWidget() {
         {
           id: `asst-err-${Date.now()}`,
           role: "assistant",
-          text: "Unable to query the civic database right now. Please verify backend connection and try again.",
+          text: t("chat.error", "Unable to query the civic database right now. Please verify backend connection and try again."),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -317,7 +333,7 @@ export default function ChatWidget() {
       {
         id: "msg-welcome-reset",
         role: "assistant",
-        text: "Conversation reset. Feel free to ask any query regarding city issues, department performance, or ward analytics.",
+        text: t("chat.welcome", "Conversation reset. Feel free to ask any query regarding city issues, department performance, or ward analytics."),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
@@ -480,7 +496,9 @@ export default function ChatWidget() {
                     <span className="h-2 w-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: "0ms" }} />
                     <span className="h-2 w-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: "150ms" }} />
                     <span className="h-2 w-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: "300ms" }} />
-                    <span className="ml-2 text-[11px] text-cyan-200 font-medium">Analyzing real-time city data…</span>
+                    <span className="ml-2 text-[11px] text-cyan-200 font-medium">
+                      {t("chat.thinking", "Analyzing real-time city data…")}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -492,14 +510,14 @@ export default function ChatWidget() {
             <div className="flex items-center justify-between mb-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                 <Sparkles className="h-3 w-3 text-cyan-400" />
-                <span>Question Library ({QUESTION_BANK.length})</span>
+                <span>{t("chat.suggestionsTitle", "Question Library")} ({QUESTION_BANK.length})</span>
               </p>
               <button
                 type="button"
                 onClick={() => setShowAllQuestions((v) => !v)}
                 className="text-[10px] font-bold text-cyan-300 hover:text-cyan-200 transition flex items-center gap-1 cursor-pointer bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-400/30"
               >
-                <span>{showAllQuestions ? "Compact View" : `Browse All ${QUESTION_BANK.length}`}</span>
+                <span>{showAllQuestions ? t("common.collapse", "Compact View") : `${t("common.viewAll", "Browse All")} ${QUESTION_BANK.length}`}</span>
                 {showAllQuestions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
               </button>
             </div>
@@ -565,7 +583,7 @@ export default function ChatWidget() {
           >
             <input
               type="text"
-              placeholder="Ask anything about municipal issues, SLAs, wards…"
+              placeholder={t("chat.placeholder", "Ask anything about municipal issues, SLAs, wards…")}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               className="flex-1 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs text-white placeholder-slate-400 outline-none backdrop-blur-md focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50"
@@ -574,7 +592,7 @@ export default function ChatWidget() {
               type="submit"
               disabled={busy || !input.trim()}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-500 text-white font-bold transition hover:shadow-cyan-400/40 hover:scale-105 active:scale-95 disabled:opacity-30 cursor-pointer shadow-md shadow-blue-500/25 border border-white/20"
-              aria-label="Send message"
+              aria-label={t("chat.send", "Send message")}
             >
               <Send className="h-4 w-4" />
             </button>

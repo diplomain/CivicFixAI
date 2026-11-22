@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { CATEGORY_LABELS, CATEGORY_EMOJI, STATUS_CONFIG, apiError, WARDS } from "../utils.js";
@@ -37,6 +38,7 @@ const emptyForm = {
 const MAX_PHOTOS = 5;
 
 export default function ReportIssue() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -311,13 +313,13 @@ export default function ReportIssue() {
       <div className="mb-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
           <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-ping" />
-          Smart Civic Issue Portal
+          {t("issue.smartPortal", "Smart Civic Issue Portal")}
         </div>
         <h1 className="mt-2 text-2xl font-black text-slate-100 sm:text-3xl">
-          Report a Civic Issue
+          {t("issue.reportTitle", "Report a Civic Issue")}
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Reporting as <b className="text-slate-200">{user?.name}</b>. Our dual AI engines perform real-time triage categorization and duplicate detection to keep city resolution swift.
+          {t("issue.reportSubtitle", "Our dual AI engines perform real-time triage categorization and duplicate detection to keep city resolution swift.")}
         </p>
       </div>
 
@@ -410,10 +412,10 @@ export default function ReportIssue() {
 
         {/* Title input */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-300">Issue Title *</label>
+          <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.titleLabel", "Issue Title *")}</label>
           <input
             className={inputCls("title")}
-            placeholder="e.g. Deep pothole causing traffic obstruction on Main Street"
+            placeholder={t("issue.titlePlaceholder", "e.g. Deep pothole causing traffic obstruction on Main Street")}
             value={form.title}
             onChange={set("title")}
           />
@@ -422,11 +424,11 @@ export default function ReportIssue() {
 
         {/* Description */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-300">Detailed Description *</label>
+          <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.descLabel", "Detailed Description *")}</label>
           <textarea
             rows={4}
             className={inputCls("description")}
-            placeholder="Describe the issue, hazards posed, how long it has been unresolved, and any landmark nearby…"
+            placeholder={t("issue.descPlaceholder", "Describe the issue, hazards posed, how long it has been unresolved, and any landmark nearby…")}
             value={form.description}
             onChange={set("description")}
           />
@@ -435,7 +437,7 @@ export default function ReportIssue() {
 
         {/* Evidence Photos */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-300">Evidence Photos (Optional)</label>
+          <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.uploadPhoto", "Evidence Photos (Optional)")}</label>
           <div className="flex flex-wrap gap-3">
             {photos.map((p) => (
               <div key={p.url} className="group relative">
@@ -456,14 +458,16 @@ export default function ReportIssue() {
             ))}
             {photos.length < MAX_PHOTOS && (
               <label
-                className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-white/10 bg-slate-900/30 text-slate-400 transition hover:border-blue-500/50 hover:bg-blue-500/5 hover:text-blue-300"
-                title="Add photos"
+                className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-cyan-500/30 bg-slate-900/40 text-slate-300 transition hover:border-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-200 active:scale-95 touch-manipulation"
+                title="Capture or select photos"
               >
                 <Camera className="h-6 w-6 text-cyan-400" />
-                <span className="text-[11px] font-medium">Add Photo</span>
+                <span className="text-[11px] font-semibold text-center leading-tight px-1">
+                  {t("issue.addPhoto", "Add / Camera")}
+                </span>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  accept="image/*,image/jpeg,image/png,image/webp,image/gif"
                   multiple
                   className="hidden"
                   onChange={(e) => addPhotos(e.target.files)}
@@ -480,7 +484,7 @@ export default function ReportIssue() {
         {/* Category & Ward */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Category *</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.categoryLabel", "Category *")}</label>
             <select
               className={inputCls("category")}
               value={form.category}
@@ -488,19 +492,19 @@ export default function ReportIssue() {
             >
               {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                 <option key={k} value={k} className="bg-slate-900 text-slate-100">
-                  {CATEGORY_EMOJI[k]} {v}
+                  {CATEGORY_EMOJI[k]} {t(`category.${k}`, v)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Municipal Ward</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.wardLabel", "Municipal Ward")}</label>
             <select
               className={inputCls("ward")}
               value={form.ward}
               onChange={set("ward")}
             >
-              <option value="" className="bg-slate-900 text-slate-100">Select Municipal Ward</option>
+              <option value="" className="bg-slate-900 text-slate-100">{t("issue.selectWard", "Select Municipal Ward")}</option>
               {WARDS.map((w) => (
                 <option key={w} value={w} className="bg-slate-900 text-slate-100">
                   {w}
@@ -513,20 +517,20 @@ export default function ReportIssue() {
         {/* Location & Landmark */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Exact Street / Area Address *</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.locationLabel", "Exact Street / Area Address *")}</label>
             <input
               className={inputCls("location")}
-              placeholder="e.g. 100 Feet Ring Road, Near 5th Block Junction"
+              placeholder={t("issue.locationPlaceholder", "e.g. 100 Feet Ring Road, Near 5th Block Junction")}
               value={form.location}
               onChange={set("location")}
             />
             {errors.location && <p className="mt-1 text-xs text-rose-400">{errors.location}</p>}
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Prominent Landmark (Optional)</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">{t("issue.landmarkLabel", "Prominent Landmark (Optional)")}</label>
             <input
               className={inputCls("landmark")}
-              placeholder="e.g. Opposite BDA Complex / Metro Pillar 140"
+              placeholder={t("issue.landmarkPlaceholder", "e.g. Opposite BDA Complex / Metro Pillar 140")}
               value={form.landmark}
               onChange={set("landmark")}
             />
@@ -536,7 +540,7 @@ export default function ReportIssue() {
         {/* GPS pin on interactive dark map */}
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-            Pin Location on Map (Optional — Precise Geocoding)
+            {t("issue.pinLocation", "Pin Location on Map (Optional — Precise Geocoding)")}
           </label>
           <div className="overflow-hidden rounded-2xl border border-white/10">
             <MapPicker value={pin} onChange={setPin} />
@@ -550,10 +554,10 @@ export default function ReportIssue() {
           className="w-full cf-button py-3.5 text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xl shadow-blue-500/20"
         >
           {busy ? (
-            <span>{uploadMsg || "Recording Issue…"}</span>
+            <span>{uploadMsg || t("issue.submitting", "Recording Issue…")}</span>
           ) : (
             <>
-              <span>Submit Official Issue Report</span>
+              <span>{t("issue.submit", "Submit Official Issue Report")}</span>
               <ArrowRight className="h-4 w-4" />
             </>
           )}

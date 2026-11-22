@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext.jsx";
 import { apiError } from "../utils.js";
 import AuthShell from "../components/AuthShell.jsx";
@@ -41,6 +42,7 @@ const ROLES = [
 ];
 
 export default function Login() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -80,9 +82,9 @@ export default function Login() {
 
   const validate = () => {
     const e = {};
-    if (!form.email.trim()) e.email = "Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email address";
-    if (!form.password) e.password = "Password is required";
+    if (!form.email.trim()) e.email = t("auth.validation.emailRequired", "Email is required");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = t("auth.validation.validEmail", "Enter a valid email address");
+    if (!form.password) e.password = t("auth.validation.passwordRequired", "Password is required");
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -170,18 +172,25 @@ export default function Login() {
         : "border-white/15 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/50"
     }`;
 
+  const getRoleLabel = (role) => {
+    if (role === "USER") return t("auth.roles.citizen", "Citizen");
+    if (role === "ADMIN") return t("auth.roles.admin", "Administrator");
+    if (role === "ENGINEER") return t("auth.roles.engineer", "Field Engineer");
+    return role;
+  };
+
   return (
     <AuthShell
-      title="Sign In to CivicFix"
-      subtitle="Enter your official credentials to access your dashboard"
+      title={t("auth.loginTitle", "Sign In to CivicFix")}
+      subtitle={t("auth.loginSubtitle", "Enter your official credentials to access your dashboard")}
       footer={
         <div className="mt-6 border-t border-white/10 pt-4 text-center text-xs text-slate-300">
-          <span>Don't have an account? </span>
+          <span>{t("auth.dontHaveAccount", "Don't have an account?")} </span>
           <Link
             to="/register"
             className="font-bold text-cyan-300 hover:text-cyan-200 hover:underline transition"
           >
-            Create Citizen Account
+            {t("auth.registerBtn", "Create Citizen Account")}
           </Link>
         </div>
       }
@@ -203,7 +212,7 @@ export default function Login() {
               }`}
             >
               <RoleIcon className={`h-3.5 w-3.5 ${isSelected ? "text-white" : "text-cyan-400"}`} />
-              <span>{r.label}</span>
+              <span>{getRoleLabel(r.role)}</span>
             </button>
           );
         })}
@@ -219,7 +228,7 @@ export default function Login() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-slate-200" htmlFor="email">
-            Registered Email Address
+            {t("auth.emailLabel", "Registered Email Address")}
           </label>
           <div className="relative">
             <Mail className="absolute left-3.5 top-3 h-4 w-4 text-cyan-400" />
@@ -228,7 +237,7 @@ export default function Login() {
               type="email"
               autoComplete="email"
               className={`${inputCls("email")} pl-10`}
-              placeholder="Enter your registered email"
+              placeholder={t("auth.emailPlaceholder", "Enter your registered email")}
               value={form.email}
               onChange={set("email")}
             />
@@ -239,7 +248,7 @@ export default function Login() {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="block text-xs font-semibold text-slate-200" htmlFor="password">
-              Password
+              {t("auth.passwordLabel", "Password")}
             </label>
             <button
               type="button"
@@ -250,7 +259,7 @@ export default function Login() {
               }}
               className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 hover:underline cursor-pointer"
             >
-              Forgot Password?
+              {t("auth.forgotPassword", "Forgot Password?")}
             </button>
           </div>
           <div className="relative">
@@ -285,7 +294,7 @@ export default function Login() {
               onChange={set("rememberMe")}
               className="h-4 w-4 rounded border-white/20 bg-white/10 text-cyan-500 focus:ring-cyan-400 focus:ring-offset-0 cursor-pointer"
             />
-            <span>Remember me on this browser</span>
+            <span>{t("auth.rememberMe", "Remember me on this browser")}</span>
           </label>
         </div>
 
@@ -296,10 +305,10 @@ export default function Login() {
           className="w-full cf-button flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/30"
         >
           {busy ? (
-            <span>Authenticating {activeTab.label}…</span>
+            <span>{t("auth.loggingIn", "Authenticating...")}</span>
           ) : (
             <>
-              <span>Log in as {activeTab.label}</span>
+              <span>{t("auth.signInBtn", "Sign In")} ({getRoleLabel(activeTab.role)})</span>
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -310,7 +319,7 @@ export default function Login() {
       <div className="mt-5 border-t border-white/10 pt-4">
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-2.5 flex items-center justify-center gap-1.5">
           <Sparkles className="h-3 w-3 text-cyan-400" />
-          <span>Quick Demo Logins</span>
+          <span>{t("auth.quickDemoCredentials", "Quick Demo Logins")}</span>
         </p>
         <div className="grid grid-cols-3 gap-2">
           {ROLES.map((r) => {
@@ -328,7 +337,7 @@ export default function Login() {
                 }`}
               >
                 <RoleIcon className="h-3.5 w-3.5 mb-1 text-cyan-300" />
-                <span className="font-bold text-xs text-white leading-tight">{r.label}</span>
+                <span className="font-bold text-xs text-white leading-tight">{getRoleLabel(r.role)}</span>
                 <span className="text-[9px] font-mono text-cyan-300/80 mt-0.5">{r.creds.password}</span>
               </button>
             );

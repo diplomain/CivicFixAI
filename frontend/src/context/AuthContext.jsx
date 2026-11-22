@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import api from "../api/client.js";
+import { changeAppLanguage } from "../i18n/index.js";
 
 const AuthContext = createContext(null);
 
@@ -24,6 +25,9 @@ export function AuthProvider({ children }) {
       .then(({ data }) => {
         setUser(data.user);
         localStorage.setItem("civicfix_user", JSON.stringify(data.user));
+        if (data.user?.preferredLanguage && !localStorage.getItem("civicfix_language")) {
+          changeAppLanguage(data.user.preferredLanguage);
+        }
       })
       .catch(() => logout())
       .finally(() => setLoading(false));
@@ -35,6 +39,9 @@ export function AuthProvider({ children }) {
     localStorage.setItem("civicfix_user", JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
+    if (data.user?.preferredLanguage) {
+      changeAppLanguage(data.user.preferredLanguage);
+    }
     return data.user;
   }, []);
 
@@ -44,12 +51,16 @@ export function AuthProvider({ children }) {
     localStorage.setItem("civicfix_user", JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
+    if (data.user?.preferredLanguage) {
+      changeAppLanguage(data.user.preferredLanguage);
+    }
     return data.user;
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem("civicfix_token");
     localStorage.removeItem("civicfix_user");
+    // Preserve language selection in localStorage as required
     setToken(null);
     setUser(null);
   }, []);

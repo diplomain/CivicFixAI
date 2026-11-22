@@ -9,6 +9,7 @@ const publicUser = (u) => ({
   ward: u.ward,
   department: u.department,
   phone: u.phone,
+  preferredLanguage: u.preferredLanguage || "en",
   createdAt: u.createdAt,
 });
 
@@ -45,7 +46,7 @@ export async function listUsers(req, res, next) {
 
 export async function createUser(req, res, next) {
   try {
-    const { name, email, password, role, ward, department, phone } = req.body;
+    const { name, email, password, role, ward, department, phone, preferredLanguage } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: "Name, email, and password are required" });
@@ -72,6 +73,7 @@ export async function createUser(req, res, next) {
         ward: ward || null,
         department: department || null,
         phone: phone || null,
+        preferredLanguage: preferredLanguage || "en",
       },
     });
 
@@ -84,7 +86,7 @@ export async function createUser(req, res, next) {
 export async function updateUser(req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
-    const { name, phone, ward, department, role } = req.body;
+    const { name, phone, ward, department, role, preferredLanguage } = req.body;
 
     if (req.user.role !== "ADMIN" && req.user.id !== id) {
       return res.status(403).json({ error: "You cannot update another user's profile" });
@@ -95,6 +97,7 @@ export async function updateUser(req, res, next) {
     if (phone !== undefined) data.phone = phone ? phone.trim() : null;
     if (ward !== undefined) data.ward = ward || null;
     if (department !== undefined) data.department = department || null;
+    if (preferredLanguage !== undefined) data.preferredLanguage = preferredLanguage;
 
     if (role !== undefined) {
       if (req.user.role !== "ADMIN") {
@@ -118,6 +121,7 @@ export async function updateUser(req, res, next) {
         ward: true,
         department: true,
         phone: true,
+        preferredLanguage: true,
         createdAt: true,
       },
     });

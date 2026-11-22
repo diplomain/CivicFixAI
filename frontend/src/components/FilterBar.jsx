@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CATEGORY_LABELS, STATUS_META, WARDS, DEPARTMENT_MAPPING } from "../utils.js";
 import { Filter, RotateCcw, Calendar, Search, Building2, MapPin, AlertCircle } from "lucide-react";
 
@@ -11,6 +12,7 @@ export default function FilterBar({
   allowedStatuses = DEFAULT_FEED_STATUSES,
   showSearch = true,
 }) {
+  const { t } = useTranslation();
   const set = (key, value) => onChange({ ...filters, [key]: value || "", page: 1 });
 
   const selectCls =
@@ -34,7 +36,7 @@ export default function FilterBar({
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-cyan-400" />
             <input
               type="text"
-              placeholder="Search keyword..."
+              placeholder={t("common.search", "Search keyword...")}
               className={`${selectCls} pl-8.5`}
               value={filters.q || ""}
               onChange={(e) => set("q", e.target.value)}
@@ -44,56 +46,56 @@ export default function FilterBar({
 
         {/* Category */}
         <select
-          aria-label="Filter by category"
+          aria-label={t("issue.category", "Filter by category")}
           className={selectCls}
           value={filters.category || ""}
           onChange={(e) => set("category", e.target.value)}
         >
-          <option value="">All Categories</option>
+          <option value="">{t("explore.allCategories", "All Categories")}</option>
           {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
-              {v}
+              {t(`category.${k}`, v)}
             </option>
           ))}
         </select>
 
         {/* Status */}
         <select
-          aria-label="Filter by status"
+          aria-label={t("issue.status", "Filter by status")}
           className={selectCls}
           value={filters.status || ""}
           onChange={(e) => set("status", e.target.value)}
         >
-          <option value="">All Statuses</option>
+          <option value="">{t("explore.allStatuses", "All Statuses")}</option>
           {statusOptions.map(([k, v]) => (
             <option key={k} value={k}>
-              {v.label}
+              {t(`status.${k}`, v.label)}
             </option>
           ))}
         </select>
 
         {/* Priority */}
         <select
-          aria-label="Filter by priority"
+          aria-label={t("issue.priority", "Filter by priority")}
           className={selectCls}
           value={filters.priority || ""}
           onChange={(e) => set("priority", e.target.value)}
         >
-          <option value="">All Priorities</option>
-          <option value="CRITICAL">Critical Priority</option>
-          <option value="HIGH">High Priority</option>
-          <option value="MEDIUM">Medium Priority</option>
-          <option value="LOW">Low Priority</option>
+          <option value="">{t("explore.allPriorities", "All Priorities")}</option>
+          <option value="CRITICAL">{t("priority.CRITICAL", "Critical Priority")}</option>
+          <option value="HIGH">{t("priority.HIGH", "High Priority")}</option>
+          <option value="MEDIUM">{t("priority.MEDIUM", "Medium Priority")}</option>
+          <option value="LOW">{t("priority.LOW", "Low Priority")}</option>
         </select>
 
         {/* Ward */}
         <select
-          aria-label="Filter by ward"
+          aria-label={t("issue.ward", "Filter by ward")}
           className={selectCls}
           value={filters.ward || ""}
           onChange={(e) => set("ward", e.target.value)}
         >
-          <option value="">All Wards</option>
+          <option value="">{t("explore.allWards", "All Wards")}</option>
           {WARDS.map((w) => (
             <option key={w} value={w}>
               {w}
@@ -103,12 +105,12 @@ export default function FilterBar({
 
         {/* Department */}
         <select
-          aria-label="Filter by department"
+          aria-label={t("issue.department", "Filter by department")}
           className={selectCls}
           value={filters.department || ""}
           onChange={(e) => set("department", e.target.value)}
         >
-          <option value="">All Departments</option>
+          <option value="">{t("explore.allDepartments", "All Departments")}</option>
           {departments.map((d) => (
             <option key={d} value={d}>
               {d}
@@ -123,7 +125,7 @@ export default function FilterBar({
           {showDate && (
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1 text-[11px] font-bold text-slate-300">
-                <Calendar className="h-3.5 w-3.5 text-cyan-400" /> Date:
+                <Calendar className="h-3.5 w-3.5 text-cyan-400" /> {t("common.date", "Date")}:
               </span>
               <input
                 type="date"
@@ -131,7 +133,7 @@ export default function FilterBar({
                 value={filters.from || ""}
                 onChange={(e) => set("from", e.target.value)}
               />
-              <span className="text-slate-400">to</span>
+              <span className="text-slate-400">{t("common.to", "to")}</span>
               <input
                 type="date"
                 className="h-8 rounded-xl border border-white/15 bg-white/5 px-2 text-xs text-white outline-none focus:border-cyan-400 backdrop-blur-md"
@@ -148,7 +150,7 @@ export default function FilterBar({
             onClick={onReset}
             className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20 cursor-pointer"
           >
-            <RotateCcw className="h-3 w-3" /> Reset Filters
+            <RotateCcw className="h-3 w-3" /> {t("explore.resetFilters", "Reset Filters")}
           </button>
         )}
       </div>

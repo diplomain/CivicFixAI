@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import IssueCard from "../components/IssueCard.jsx";
 import FilterBar from "../components/FilterBar.jsx";
@@ -69,6 +70,7 @@ function SkeletonGrid() {
 }
 
 export default function Issues() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState({ ...emptyFilters, category: params.get("category") || "" });
   const [data, setData] = useState({ issues: [], total: 0, page: 1, pages: 1 });
@@ -151,11 +153,11 @@ export default function Issues() {
               </span>
             </div>
             <h1 className="mt-2 text-3xl font-black text-white sm:text-4xl">
-              Civic <span className="grad-text">Issues Feed</span>
+              {t("explore.title", "Live Public Grievances")}
             </h1>
             <p className="mt-1 flex items-center gap-2 text-xs text-slate-400 sm:text-sm">
-              <span className="chip chip-active">{data.total} reports</span>
-              Search and filter by category, location, date, priority, or status
+              <span className="chip chip-active">{data.total} {t("common.results", "reports")}</span>
+              {t("explore.subtitle", "Search and filter by category, location, date, priority, or status")}
             </p>
           </div>
 
@@ -165,7 +167,7 @@ export default function Issues() {
                 <Search className="h-4 w-4" />
               </span>
               <input
-                placeholder="Search issues, road, ward…"
+                placeholder={t("common.search", "Search issues, road, ward…")}
                 value={filters.q}
                 onChange={(e) => changeFilter({ ...filters, q: e.target.value, page: 1 })}
                 className="input pl-9 text-xs"
@@ -200,15 +202,15 @@ export default function Issues() {
         ) : data.issues.length === 0 ? (
           <div className="card pop mt-8 border-dashed border-white/20 bg-white/5 p-12 text-center backdrop-blur-xl">
             <Inbox className="h-12 w-12 text-slate-500 mx-auto" />
-            <p className="mt-3 text-lg font-bold text-white">No issues match these filters</p>
-            <p className="mt-1 text-xs text-slate-400">Try clearing your filters or report a new grievance.</p>
+            <p className="mt-3 text-lg font-bold text-white">{t("common.noData", "No issues match these filters")}</p>
+            <p className="mt-1 text-xs text-slate-400">{t("explore.tryClearing", "Try clearing your filters or report a new grievance.")}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <button onClick={reset} className="cf-button-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer">
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset filters</span>
+                <span>{t("explore.resetFilters", "Reset filters")}</span>
               </button>
               <Link to="/report" className="cf-button inline-flex items-center gap-1.5 text-xs">
-                <span>Report an issue</span>
+                <span>{t("nav.reportIssue", "Report an issue")}</span>
               </Link>
             </div>
           </div>

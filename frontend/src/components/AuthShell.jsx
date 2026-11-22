@@ -4,10 +4,15 @@
  * Zero hero banners, zero marketing bullets, zero statistics, zero promotional sections.
  */
 import Logo from "./Logo.jsx";
+import LanguageSelector from "./LanguageSelector.jsx";
 
 export default function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="relative isolate min-h-screen flex items-center justify-center py-12 px-4 bg-[#070D1C] overflow-hidden">
+      {/* Language Selector on Auth Pages */}
+      <div className="absolute top-5 right-5 z-20">
+        <LanguageSelector variant="auth" />
+      </div>
       {/* Layered radial glow background */}
       <div
         aria-hidden="true"

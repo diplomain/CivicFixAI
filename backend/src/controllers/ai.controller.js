@@ -24,11 +24,12 @@ export async function classify(req, res, next) {
 /** Chat endpoint — returns reply + structured card data grounded in live DB. */
 export async function chat(req, res, next) {
   try {
-    const { message, history } = req.body;
+    const { message, history, language } = req.body;
     if (!message || !message.trim()) {
       return res.status(400).json({ error: "message is required" });
     }
-    const result = await chatReply(message, req.user, history);
+    const targetLang = language || req.user?.preferredLanguage || "en";
+    const result = await chatReply(message, req.user, history, targetLang);
 
     // attach public live numbers
     const [open, resolved, total] = await Promise.all([

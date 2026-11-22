@@ -1,8 +1,11 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext.jsx";
+import { usePWA } from "../context/PWAContext.jsx";
 import api from "../api/client.js";
 import Logo from "./Logo.jsx";
+import LanguageSelector from "./LanguageSelector.jsx";
 import {
   Map,
   BarChart3,
@@ -30,6 +33,7 @@ import {
   SearchCheck,
   MessageSquare,
   Users,
+  Download,
 } from "lucide-react";
 
 const nlink = ({ isActive }) =>
@@ -219,7 +223,9 @@ function NotificationBell({ user }) {
 }
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const { user, logout, isAdmin, isEngineer, isUser } = useAuth();
+  const { isInstallable, isInstalled, installApp } = usePWA();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -282,7 +288,7 @@ export default function Navbar() {
         onClick={() => setMoreOpen((o) => !o)}
         className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 hover:bg-slate-100/60 dark:hover:bg-slate-800/60"
       >
-        <span>Explore</span>
+        <span>{t("common.view", "Explore")}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`} />
       </button>
 
@@ -295,7 +301,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-blue-400"
             >
               <SearchCheck className="h-4 w-4 text-blue-500" />
-              <span>Track Complaint</span>
+              <span>{t("nav.track", "Track Complaint")}</span>
             </Link>
             <Link
               to="/departments"
@@ -303,7 +309,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-blue-400"
             >
               <Building2 className="h-4 w-4 text-emerald-500" />
-              <span>Departments & SLAs</span>
+              <span>{t("nav.departments", "Departments & SLAs")}</span>
             </Link>
             <Link
               to="/escalations"
@@ -311,7 +317,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-blue-400"
             >
               <AlertTriangle className="h-4 w-4 text-rose-500" />
-              <span>Escalation Radar</span>
+              <span>{t("nav.escalations", "Escalation Radar")}</span>
             </Link>
             <Link
               to="/feedback"
@@ -319,7 +325,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-blue-400"
             >
               <MessageSquare className="h-4 w-4 text-amber-500" />
-              <span>Citizen Reviews</span>
+              <span>{t("nav.feedback", "Citizen Reviews")}</span>
             </Link>
             {isAdmin && (
               <>
@@ -330,7 +336,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-purple-700 hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-950/40"
                 >
                   <Building2 className="h-4 w-4 text-purple-500" />
-                  <span>Manage Departments</span>
+                  <span>{t("nav.manageDepts", "Manage Departments")}</span>
                 </Link>
                 <Link
                   to="/manage-users"
@@ -338,7 +344,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-purple-700 hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-purple-950/40"
                 >
                   <Users className="h-4 w-4 text-purple-500" />
-                  <span>Manage Users</span>
+                  <span>{t("nav.manageUsers", "Manage Users")}</span>
                 </Link>
                 <Link
                   to="/admin/auth-analytics"
@@ -346,7 +352,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                 >
                   <ShieldCheck className="h-4 w-4 text-rose-500" />
-                  <span>Auth Security Audit</span>
+                  <span>{t("nav.authMonitoring", "Security Audit")}</span>
                 </Link>
               </>
             )}
@@ -357,7 +363,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
             >
               <Info className="h-4 w-4 text-slate-400" />
-              <span>About CivicFix</span>
+              <span>{t("nav.about", "About CivicFix")}</span>
             </Link>
             <Link
               to="/contact"
@@ -365,7 +371,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
             >
               <Phone className="h-4 w-4 text-slate-400" />
-              <span>Hotlines & Contact</span>
+              <span>{t("nav.contact", "Hotlines & Contact")}</span>
             </Link>
           </div>
         </div>
@@ -377,25 +383,25 @@ export default function Navbar() {
   const loggedInNavLinks = (
     <>
       <NavLink to="/issues" className={nlink} onClick={() => setOpen(false)}>
-        <FileText className="h-4 w-4" /> Issues
+        <FileText className="h-4 w-4" /> {t("nav.explore", "Issues")}
       </NavLink>
       <NavLink to="/map" className={nlink} onClick={() => setOpen(false)}>
-        <Map className="h-4 w-4" /> Live Map
+        <Map className="h-4 w-4" /> {t("nav.map", "Live Map")}
       </NavLink>
       <NavLink to="/analytics" className={nlink} onClick={() => setOpen(false)}>
-        <BarChart3 className="h-4 w-4" /> Analytics
+        <BarChart3 className="h-4 w-4" /> {t("nav.analytics", "Analytics")}
       </NavLink>
       <NavLink to="/dashboard" className={nlink} onClick={() => setOpen(false)}>
-        <LayoutDashboard className="h-4 w-4" /> Dashboard
+        <LayoutDashboard className="h-4 w-4" /> {t("nav.dashboard", "Dashboard")}
       </NavLink>
       {isAdmin && (
         <NavLink to="/admin" className={nlink} onClick={() => setOpen(false)}>
-          <ShieldCheck className="h-4 w-4 text-purple-500" /> Admin Panel
+          <ShieldCheck className="h-4 w-4 text-purple-500" /> {t("nav.admin", "Admin Panel")}
         </NavLink>
       )}
       {isEngineer && (
         <NavLink to="/engineer" className={nlink} onClick={() => setOpen(false)}>
-          <Wrench className="h-4 w-4 text-cyan-500" /> Field Work
+          <Wrench className="h-4 w-4 text-cyan-500" /> {t("nav.engineer", "Field Work")}
         </NavLink>
       )}
       {moreDropdown}
@@ -406,19 +412,19 @@ export default function Navbar() {
   const loggedOutNavLinks = (
     <>
       <Link to="/" className={anchorLink} onClick={(e) => handleAnchorClick(e, "home")}>
-        Home
+        {t("nav.home", "Home")}
       </Link>
       <NavLink to="/track" className={nlink} onClick={() => setOpen(false)}>
-        <SearchCheck className="h-4 w-4" /> Track Complaint
+        <SearchCheck className="h-4 w-4" /> {t("nav.track", "Track Complaint")}
       </NavLink>
       <NavLink to="/departments" className={nlink} onClick={() => setOpen(false)}>
-        <Building2 className="h-4 w-4" /> Departments
+        <Building2 className="h-4 w-4" /> {t("nav.departments", "Departments")}
       </NavLink>
       <NavLink to="/about" className={nlink} onClick={() => setOpen(false)}>
-        <Info className="h-4 w-4" /> About
+        <Info className="h-4 w-4" /> {t("nav.about", "About")}
       </NavLink>
       <NavLink to="/contact" className={nlink} onClick={() => setOpen(false)}>
-        <Phone className="h-4 w-4" /> Contact
+        <Phone className="h-4 w-4" /> {t("nav.contact", "Contact")}
       </NavLink>
     </>
   );
@@ -444,6 +450,21 @@ export default function Navbar() {
           {user ? loggedInNavLinks : loggedOutNavLinks}
           <span className="mx-2 h-5 w-px bg-slate-200 dark:bg-slate-800" />
 
+          {/* Language Selector */}
+          <LanguageSelector variant="navbar" />
+
+          {/* PWA Install Button (Desktop) */}
+          {isInstallable && (
+            <button
+              onClick={installApp}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 transition-all hover:bg-cyan-500/20 active:scale-95 shadow-sm"
+              title="Install CivicFix Progressive Web App"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Install App</span>
+            </button>
+          )}
+
           {user && <NotificationBell user={user} />}
           <ThemeToggle dark={dark} onToggle={toggleTheme} />
           <span className="w-1" />
@@ -452,13 +473,14 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               {isUser && (
                 <Link to="/report" className={ctaCls} onClick={() => setOpen(false)}>
-                  <PlusCircle className="h-3.5 w-3.5" /> Report Issue
+                  <PlusCircle className="h-3.5 w-3.5" /> {t("nav.reportIssue", "Report Issue")}
                 </Link>
               )}
               <Link
                 to="/profile"
                 className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition"
                 onClick={() => setOpen(false)}
+                title={t("nav.profile", "Profile & Settings")}
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white shadow-xs">
                   {(user.name || "U").charAt(0).toUpperCase()}
@@ -469,8 +491,8 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={handleLogout}
-                className="rounded-xl p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                title="Logout"
+                className="rounded-xl p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400 cursor-pointer"
+                title={t("nav.logout", "Logout")}
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -482,10 +504,10 @@ export default function Navbar() {
                 className="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-400"
                 onClick={() => setOpen(false)}
               >
-                Login
+                {t("nav.login", "Sign In")}
               </Link>
               <Link to="/register" className={ctaCls} onClick={() => setOpen(false)}>
-                Register
+                {t("nav.register", "Register")}
               </Link>
             </div>
           )}
@@ -493,6 +515,7 @@ export default function Navbar() {
 
         {/* Mobile controls */}
         <div className="flex items-center gap-2 md:hidden">
+          <LanguageSelector variant="navbar" showLabel={false} />
           {user && <NotificationBell user={user} />}
           <ThemeToggle dark={dark} onToggle={toggleTheme} />
           <button
@@ -524,7 +547,7 @@ export default function Navbar() {
                 <div className="my-2 border-t border-slate-100 dark:border-slate-800" />
                 {isUser && (
                   <Link to="/report" className={ctaCls} onClick={() => setOpen(false)}>
-                    <PlusCircle className="h-4 w-4" /> Report Issue
+                    <PlusCircle className="h-4 w-4" /> {t("nav.reportIssue", "Report Issue")}
                   </Link>
                 )}
                 <Link
@@ -532,13 +555,13 @@ export default function Navbar() {
                   className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300"
                   onClick={() => setOpen(false)}
                 >
-                  <UserIcon className="h-4 w-4" /> Profile & Settings
+                  <UserIcon className="h-4 w-4" /> {t("nav.profile", "Profile & Settings")}
                 </Link>
                 <button
                   onClick={handleLogout}
                   className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-red-600 dark:text-red-400"
                 >
-                  <LogOut className="h-4 w-4" /> Logout
+                  <LogOut className="h-4 w-4" /> {t("nav.logout", "Logout")}
                 </button>
               </>
             ) : (
@@ -551,13 +574,27 @@ export default function Navbar() {
                     className="flex-1 rounded-xl border border-slate-200 py-2.5 text-center text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-300"
                     onClick={() => setOpen(false)}
                   >
-                    Login
+                    {t("nav.login", "Sign In")}
                   </Link>
                   <Link to="/register" className={`flex-1 ${ctaCls} justify-center`} onClick={() => setOpen(false)}>
-                    Register
+                    {t("nav.register", "Register")}
                   </Link>
                 </div>
               </>
+            )}
+
+            {/* Mobile PWA Install option */}
+            {!isInstalled && (
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  installApp();
+                }}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-cyan-500/20 transition active:scale-98"
+              >
+                <Download className="h-4 w-4" />
+                <span>{isInstallable ? "Install CivicFix App (Android)" : "Get CivicFix Mobile App"}</span>
+              </button>
             )}
           </div>
         </div>

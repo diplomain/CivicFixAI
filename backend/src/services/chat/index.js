@@ -4,13 +4,31 @@ import * as queries from "./queries.js";
 import * as formatters from "./formatter.js";
 import { FAQS, CATEGORIES } from "./knowledge.js";
 
+const LANG_NAMES = {
+  en: "English",
+  kn: "Kannada (ಕನ್ನಡ)",
+  te: "Telugu (తెలుగు)",
+  ta: "Tamil (தமிழ்)",
+  ml: "Malayalam (മലയാളം)",
+  hi: "Hindi (हिन्दी)",
+  bn: "Bengali (বাংলা)",
+  mr: "Marathi (मराठी)",
+  gu: "Gujarati (ગુજરાતી)",
+  pa: "Punjabi (ਪੰਜਾਬੀ)",
+  or: "Odia (ଓଡ଼ିଆ)",
+  as: "Assamese (অসমীয়া)",
+  ur: "Urdu (اردو)",
+  sa: "Sanskrit (संस्कृतम्)",
+};
+
 /**
  * Main Chat Processing Pipeline
  * @param {string} rawMessage - Message text
  * @param {object} user - Authenticated user object or null (guest)
  * @param {Array} history - Previous conversation turns (up to 6)
+ * @param {string} language - Target language code (en, kn, te, ta, ml, hi, etc.)
  */
-export async function processChatMessage(rawMessage = "", user = null, history = []) {
+export async function processChatMessage(rawMessage = "", user = null, history = [], language = "en") {
   const message = (rawMessage || "").trim();
 
   // Cap message length for safety and denial-of-service protection
@@ -115,7 +133,7 @@ export async function processChatMessage(rawMessage = "", user = null, history =
     const counts = await queries.getStatusCounts(entities);
 
     // Optional LLM enhancement if key configured
-    const llmResult = await tryLLMEnhancement(message, counts, entities);
+    const llmResult = await tryLLMEnhancement(message, counts, entities, language);
     if (llmResult) {
       return {
         reply: llmResult,
@@ -283,7 +301,12 @@ export async function processChatMessage(rawMessage = "", user = null, history =
  * Multi-provider LLM Enhancement (Gemini API & OpenAI)
  * strictly grounded in compact database snapshot. Never invent numbers.
  */
-async function tryLLMEnhancement(message, liveStats, entities) {
+async function tryLLMEnhancement(message, liveStats, entities, language = "en") {
+  const targetLanguageName = LANG_NAMES[language] || "English";
+  const languageInstruction = language !== "en"
+    ? `IMPORTANT: Respond fluently in the ${targetLanguageName} language using its native script. Do not output English unless quoting technical IDs.`
+    : `Respond in English.`;
+
   // 1. Check Gemini API key
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
@@ -292,6 +315,7 @@ async function tryLLMEnhancement(message, liveStats, entities) {
 Answer the citizen's question strictly using this live data snapshot from the municipal database:
 ${JSON.stringify({ liveStats, entities })}
 Never fabricate numbers, dates, or wards. Be helpful, concise, and friendly. Answer in crisp Markdown with emojis.
+${languageInstruction}
 Citizen Question: "${message}"`;
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
@@ -317,7 +341,8 @@ Citizen Question: "${message}"`;
       const systemPrompt = `You are the CivicFix Municipal Assistant.
 Answer the citizen's question strictly using this live data snapshot from the municipal database:
 ${JSON.stringify({ liveStats, entities })}
-Never fabricate numbers, dates, or wards. If the data is not in the snapshot, state that politely. Be concise and friendly.`;
+Never fabricate numbers, dates, or wards. If the data is not in the snapshot, state that politely. Be concise and friendly.
+${languageInstruction}`;
 
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",

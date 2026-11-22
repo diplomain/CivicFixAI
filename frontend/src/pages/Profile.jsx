@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { usePWA } from "../context/PWAContext.jsx";
 import { StatusBadge, PriorityBadge, CategoryChip } from "../components/Badges.jsx";
+import LanguageSelector from "../components/LanguageSelector.jsx";
 import { fmtDate, timeAgo, apiError, WARDS, CATEGORY_LABELS, CATEGORY_EMOJI } from "../utils.js";
 import {
   Sprout,
@@ -16,10 +19,14 @@ import {
   XCircle,
   ThumbsUp,
   ArrowRight,
+  Smartphone,
+  Download,
 } from "lucide-react";
 
 export default function Profile() {
+  const { t } = useTranslation();
   const { user, setProfile, isAdmin, isEngineer } = useAuth();
+  const { isInstalled, isInstallable, installApp, openInstructions } = usePWA();
   const [form, setForm] = useState({ name: "", phone: "", ward: "" });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -93,13 +100,13 @@ export default function Profile() {
       {/* Page Header */}
       <div className="mb-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
-          Citizen ID #{user.id} · Verified Profile
+          Citizen ID #{user.id} · {t("auth.verified", "Verified Profile")}
         </div>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">
-          Citizen <span className="grad-text">Profile & Settings</span>
+          {t("profile.title", "Citizen Profile & Settings")}
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Manage your contact information, ward association, and track all your civic contributions.
+          {t("profile.subtitle", "Manage your contact information, language preference, and track all your civic contributions.")}
         </p>
       </div>
 
@@ -119,7 +126,7 @@ export default function Profile() {
                   <p className="truncate text-xs text-blue-100">{user.email}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-white/30">
-                      {user.role}
+                      {t(`roles.${user.role}`, user.role)}
                     </span>
                     <span className="rounded-full bg-cyan-400/20 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200 border border-cyan-400/30">
                       {userStats.rank}
@@ -133,18 +140,18 @@ export default function Profile() {
             <div className="border-b border-white/10 p-5 bg-slate-900/40">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Civic Fix Points</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("profile.civicPoints", "Civic Fix Points")}</p>
                   <p className="text-2xl font-black text-cyan-400">{userStats.points} PTS</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reports Filed</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("dashboard.myReports", "Reports Filed")}</p>
                   <p className="text-xl font-black text-slate-200">{myIssues?.length || 0}</p>
                 </div>
               </div>
 
               {/* Earned Badges */}
               <div className="mt-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Earned Badges</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">{t("profile.badgesEarned", "Earned Badges")}</p>
                 <div className="flex flex-wrap gap-2">
                   {userStats.badges.map((b) => {
                     const BadgeIcon = b.icon || Trophy;
@@ -166,6 +173,58 @@ export default function Profile() {
               </div>
             </div>
 
+            {/* Language Preference Section */}
+            <div className="border-b border-white/10 p-5 bg-slate-900/25">
+              <p className="text-xs font-bold text-slate-200 mb-1 flex items-center gap-2">
+                <span>{t("profile.preferredLanguage", "Interface Language Preference")}</span>
+              </p>
+              <p className="text-[11px] text-slate-400 mb-3">
+                {t("profile.languageHelp", "Select your primary language for the CivicFix portal, dashboards, and AI assistant.")}
+              </p>
+              <LanguageSelector variant="settings" />
+            </div>
+
+            {/* CivicFix Mobile App (PWA) Section */}
+            <div className="border-b border-white/10 p-5 bg-slate-900/40">
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2">
+                  <Smartphone className="h-4 w-4 text-cyan-400" />
+                  <span className="text-xs font-bold text-slate-200">CivicFix Mobile App</span>
+                </div>
+                <span className="rounded-full bg-cyan-500/15 border border-cyan-400/30 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
+                  Android · OPPO F11 Pro
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 mb-3">
+                Install CivicFix directly on your device home screen for a fullscreen native experience, offline safety, and fast camera uploads.
+              </p>
+
+              {isInstalled ? (
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-950/40 border border-emerald-500/30 p-3 text-xs font-semibold text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <span>Installed as Standalone App on this device</span>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={installApp}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition hover:opacity-95 active:scale-98 cursor-pointer"
+                  >
+                    <Download className="h-4 w-4" />
+                    <span>Install App on Android / OPPO F11 Pro</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openInstructions}
+                    className="w-full text-center text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 transition py-1 cursor-pointer"
+                  >
+                    View Installation Guide & Troubleshooting →
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Profile Form */}
             <div className="p-6">
               {message && (
@@ -182,7 +241,7 @@ export default function Profile() {
               <form onSubmit={submit} className="space-y-4">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pname">
-                    Full Name
+                    {t("auth.name", "Full Name")}
                   </label>
                   <input
                     id="pname"
@@ -194,7 +253,7 @@ export default function Profile() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pphone">
-                    Phone Number
+                    {t("auth.phone", "Phone Number")}
                   </label>
                   <input
                     id="pphone"
@@ -207,7 +266,7 @@ export default function Profile() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pward">
-                    Ward Association
+                    {t("auth.ward", "Ward Association")}
                   </label>
                   <select
                     id="pward"
@@ -215,7 +274,7 @@ export default function Profile() {
                     value={form.ward}
                     onChange={(e) => setForm({ ...form, ward: e.target.value })}
                   >
-                    <option value="" className="bg-[#10182A]">Select your local municipal ward</option>
+                    <option value="" className="bg-[#10182A]">{t("auth.selectWard", "Select your local municipal ward")}</option>
                     {WARDS.map((w) => (
                       <option key={w} value={w} className="bg-[#10182A]">
                         {w}
@@ -229,7 +288,7 @@ export default function Profile() {
                   disabled={busy}
                   className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-500/20 transition hover:opacity-95 disabled:opacity-50"
                 >
-                  {busy ? "Saving Changes…" : "Save Profile Settings"}
+                  {busy ? t("common.saving", "Saving Changes…") : t("profile.saveBtn", "Save Profile Settings")}
                 </button>
               </form>
 
@@ -259,30 +318,30 @@ export default function Profile() {
           <div className="rounded-3xl border border-white/10 bg-[#10182A]/80 p-6 backdrop-blur-xl shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-white">My Reported Issues</h2>
-                <p className="text-xs text-slate-400">Track real-time progress and verification of your submissions</p>
+                <h2 className="text-base font-bold text-white">{t("profile.myComplaints", "My Reported Issues")}</h2>
+                <p className="text-xs text-slate-400">{t("profile.subtitle", "Track real-time progress and verification of your submissions")}</p>
               </div>
               <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-400 border border-blue-500/20">
-                {myIssues?.length ?? 0} Report(s)
+                {myIssues?.length ?? 0} {t("common.results", "Report(s)")}
               </span>
             </div>
 
             <div className="mt-5 space-y-3">
               {!myIssues && (
-                <div className="py-8 text-center text-xs text-slate-400">Loading your reported issues…</div>
+                <div className="py-8 text-center text-xs text-slate-400">{t("common.loading", "Loading your reported issues…")}</div>
               )}
 
               {myIssues?.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
                   <FileText className="h-10 w-10 text-slate-500 mx-auto" />
                   <p className="mt-2 text-sm font-semibold text-slate-300">
-                    You haven't reported any civic issues yet.
+                    {t("dashboard.noMyReports", "You haven't reported any civic issues yet.")}
                   </p>
                   <Link
                     to="/report"
                     className="cf-button mt-4 inline-block text-xs"
                   >
-                    Report an Issue Now
+                    {t("nav.reportIssue", "Report an Issue Now")}
                   </Link>
                 </div>
               )}

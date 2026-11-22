@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { StatusBadge, PriorityBadge, CategoryChip } from "../components/Badges.jsx";
@@ -47,6 +48,7 @@ function getTimelineIndex(status) {
 }
 
 export default function IssueDetail() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAdmin, isEngineer } = useAuth();
@@ -315,7 +317,7 @@ export default function IssueDetail() {
         {/* Breadcrumb */}
         <div className="mb-4 flex items-center justify-between text-xs">
           <Link to="/issues" className="font-bold text-blue-400 hover:underline flex items-center gap-1">
-            <span>←</span> Back to issues feed
+            <span>←</span> {t("nav.explore", "Back to issues feed")}
           </Link>
           <div className="flex items-center gap-2 text-slate-400">
             <span className="font-mono text-blue-400 font-bold">#{issue.id}</span>

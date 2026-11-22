@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { StatusBadge, PriorityBadge, CategoryChip } from "./Badges.jsx";
 import { timeAgo, fmtDate, issuePhoto, calculateAIScore, DEPARTMENT_MAPPING } from "../utils.js";
 import {
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 export default function IssueCard({ issue, onQuickView }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const thumb = issuePhoto(issue);
   const aiScore = issue.aiScore || calculateAIScore(issue);
@@ -118,13 +120,13 @@ export default function IssueCard({ issue, onQuickView }) {
               to={`/issues/${issue.id}`}
               className="inline-flex items-center gap-1 rounded-xl bg-white/5 border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white hover:border-cyan-400/40 backdrop-blur-md"
             >
-              Details <ExternalLink className="h-3 w-3 text-cyan-400" />
+              {t("common.details", "Details")} <ExternalLink className="h-3 w-3 text-cyan-400" />
             </Link>
             <Link
               to={`/track?id=${issue.id}`}
               className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 border border-white/20 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-600/30 transition hover:shadow-cyan-400/40 hover:scale-105 active:scale-95"
             >
-              <Navigation className="h-3 w-3" /> Track
+              <Navigation className="h-3 w-3" /> {t("nav.track", "Track")}
             </Link>
           </div>
         </div>

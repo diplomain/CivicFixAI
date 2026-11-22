@@ -11,12 +11,13 @@ const publicUser = (u) => ({
   ward: u.ward,
   department: u.department,
   phone: u.phone,
+  preferredLanguage: u.preferredLanguage || "en",
   createdAt: u.createdAt,
 });
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password, ward, phone } = req.body;
+    const { name, email, password, ward, phone, preferredLanguage } = req.body;
     const normalizedEmail = email ? email.trim().toLowerCase() : "";
 
     const exists = await prisma.user.findUnique({ where: { email: normalizedEmail } });
@@ -39,6 +40,7 @@ export async function register(req, res, next) {
         role: "USER",
         ward: ward || null,
         phone: phone || null,
+        preferredLanguage: preferredLanguage || "en",
       },
     });
 

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { STATUS_META, PRIORITY_META, CATEGORY_LABELS } from "../utils.js";
 import {
   Clock,
@@ -49,9 +50,11 @@ export const STATUS_ICONS = {
 };
 
 export function StatusBadge({ status, size = "md" }) {
+  const { t } = useTranslation();
   const meta = STATUS_META[status] || STATUS_META.OPEN;
   const Icon = STATUS_ICONS[status] || CircleDot;
   const isSm = size === "sm";
+  const label = t(`status.${status}`, meta.label);
 
   return (
     <span
@@ -60,14 +63,16 @@ export function StatusBadge({ status, size = "md" }) {
       }`}
     >
       <Icon className={isSm ? "h-3 w-3 shrink-0" : "h-3.5 w-3.5 shrink-0"} />
-      <span>{meta.label}</span>
+      <span>{label}</span>
     </span>
   );
 }
 
 export function PriorityBadge({ priority, size = "md" }) {
+  const { t } = useTranslation();
   const meta = PRIORITY_META[priority] || PRIORITY_META.MEDIUM;
   const isSm = size === "sm";
+  const label = t(`priority.${priority}`, meta.label);
 
   return (
     <span
@@ -80,13 +85,15 @@ export function PriorityBadge({ priority, size = "md" }) {
       ) : (
         <span className={`h-1.5 w-1.5 rounded-full ${priority === "HIGH" ? "bg-amber-400" : priority === "LOW" ? "bg-slate-400" : "bg-sky-400"}`} />
       )}
-      <span>{meta.label}</span>
+      <span>{label}</span>
     </span>
   );
 }
 
 export function CategoryChip({ category, small = false }) {
+  const { t } = useTranslation();
   const Icon = CATEGORY_ICONS[category] || MapPin;
+  const label = t(`category.${category}`, CATEGORY_LABELS[category] || category);
 
   return (
     <span
@@ -95,7 +102,7 @@ export function CategoryChip({ category, small = false }) {
       }`}
     >
       <Icon className={`${small ? "h-3 w-3" : "h-3.5 w-3.5"} text-cyan-300 shrink-0`} />
-      <span>{CATEGORY_LABELS[category] || category}</span>
+      <span>{label}</span>
     </span>
   );
 }

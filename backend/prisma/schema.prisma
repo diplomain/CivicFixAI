@@ -16,6 +16,7 @@ model User {
   ward           String?
   department     String?
   phone          String?
+  preferredLanguage String @default("en")
   createdAt      DateTime             @default(now())
   issues         Issue[]
   assignedIssues Issue[]              @relation("AssignedEngineer")
