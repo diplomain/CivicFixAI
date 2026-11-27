@@ -56,7 +56,10 @@ The platform combines role-based access control, NLP-powered issue classificatio
 
 ### Engineer Dashboard
 ![Engineer Dashboard](screenshots/image.png)
+## 🏗️ System Architecture
 
+For the complete architecture diagram, see
+[Architecture Documentation](docs/architecture.md).
 ## 🧰 Technology Stack
 
 **Frontend:** React 18, Vite, Tailwind CSS 4, Axios, React Router, Recharts, Leaflet.
