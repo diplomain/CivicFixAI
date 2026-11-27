@@ -60,6 +60,7 @@ The platform combines role-based access control, NLP-powered issue classificatio
 
 For the complete architecture diagram, see
 [Architecture Documentation](docs/architecture.md).
+
 ## 🧰 Technology Stack
 
 **Frontend:** React 18, Vite, Tailwind CSS 4, Axios, React Router, Recharts, Leaflet.
@@ -69,6 +70,12 @@ For the complete architecture diagram, see
 **AI:** NLP classification and modular conversational query engine.
 
 **Security:** JWT, bcryptjs, express-validator.
+## 📖 Documentation
+
+- [Installation Guide](docs/installation.md)
+- [System Architecture](docs/architecture.md)
+- [Project Report](docs/report-draft.md)
+- [Presentation Outline](docs/ppt-outline.md)
 
 ---
 
