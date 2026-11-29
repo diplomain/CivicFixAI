@@ -1,7 +1,9 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: "/api", timeout: 20000 });
-
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "/api",
+  timeout: 20000
+});
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("civicfix_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;

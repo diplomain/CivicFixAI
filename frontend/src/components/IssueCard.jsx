@@ -25,7 +25,7 @@ export default function IssueCard({ issue, onQuickView }) {
   const dept = issue.aiDepartment || DEPARTMENT_MAPPING[issue.category] || "Public Works Department";
 
   return (
-    <div className="cf-glass group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#10182A]/75 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:shadow-cyan-500/10 hover:shadow-2xl backdrop-blur-2xl">
+    <div className="cf-glass cf-aurora-hover group flex flex-col overflow-hidden rounded-2xl border border-[#1E3255]/15 dark:border-white/14 bg-white/90 dark:bg-[#151F36]/85 shadow-lg backdrop-blur-xl">
       {/* Card Header Media */}
       <div className="relative h-44 w-full overflow-hidden bg-slate-900/80">
         <img
@@ -73,58 +73,58 @@ export default function IssueCard({ issue, onQuickView }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <Link to={`/issues/${issue.id}`} className="flex-1">
-            <h3 className="line-clamp-2 font-bold text-white transition-colors group-hover:text-cyan-300 text-base leading-snug">
+            <h3 className="line-clamp-2 font-semibold text-[#17243B] dark:text-[#F5F7FF] transition-colors group-hover:text-[#245FCC] dark:group-hover:text-[#36D9F5] text-base leading-snug">
               {issue.title}
             </h3>
           </Link>
         </div>
 
-        <p className="mt-1.5 line-clamp-2 text-xs text-slate-300 leading-relaxed">
+        <p className="mt-1.5 line-clamp-2 text-xs text-[#475872] dark:text-[#C0CADB] leading-relaxed">
           {issue.description}
         </p>
 
         {/* Department Banner */}
-        <div className="mt-3 flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-cyan-300 backdrop-blur-md">
-          <Building className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+        <div className="mt-3 flex items-center gap-1.5 rounded-xl border border-[#1E3255]/12 dark:border-white/10 bg-[#EAF0F9] dark:bg-[#10182D] px-2.5 py-1.5 text-xs font-medium text-[#087FAD] dark:text-[#36D9F5]">
+          <Building className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{dept}</span>
         </div>
 
         {/* Location & Date */}
-        <div className="mt-3 space-y-1 text-xs text-slate-300">
+        <div className="mt-3 space-y-1 text-xs text-[#475872] dark:text-[#C0CADB]">
           <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#245FCC] dark:text-[#5B8EFF]" />
             <span className="truncate">{issue.location} {issue.ward ? `(${issue.ward})` : ""}</span>
           </div>
           <div className="flex items-center justify-between pt-0.5">
-            <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-              <Calendar className="h-3 w-3 shrink-0 text-slate-400" />
+            <span className="flex items-center gap-1.5 text-xs text-[#697B94] dark:text-[#91A0B9]">
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
               {fmtDate(issue.createdAt)} ({timeAgo(issue.createdAt)})
             </span>
-            <div className="flex items-center gap-3 font-semibold text-[11px] text-slate-300">
-              <span className="inline-flex items-center gap-1 hover:text-cyan-400 transition">
-                <ThumbsUp className="h-3 w-3" /> {issue.upvotes || 0}
+            <div className="flex items-center gap-3 font-semibold text-xs text-[#475872] dark:text-[#C0CADB]">
+              <span className="inline-flex items-center gap-1">
+                <ThumbsUp className="h-3.5 w-3.5 text-[#245FCC] dark:text-[#5B8EFF]" /> {issue.upvotes || 0}
               </span>
-              <span className="inline-flex items-center gap-1 hover:text-cyan-400 transition">
-                <MessageSquare className="h-3 w-3" /> {issue._count?.comments ?? 0}
+              <span className="inline-flex items-center gap-1">
+                <MessageSquare className="h-3.5 w-3.5 text-[#704CC0] dark:text-[#A58BFF]" /> {issue._count?.comments ?? 0}
               </span>
             </div>
           </div>
         </div>
 
         {/* Status & Footer Actions */}
-        <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3.5 border-t border-[#1E3255]/12 dark:border-white/10 flex items-center justify-between gap-2">
           <StatusBadge status={issue.status} />
 
           <div className="flex items-center gap-2">
             <Link
               to={`/issues/${issue.id}`}
-              className="inline-flex items-center gap-1 rounded-xl bg-white/5 border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white hover:border-cyan-400/40 backdrop-blur-md"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#EAF0F9] dark:bg-white/8 border border-[#1E3255]/15 dark:border-white/15 px-3 py-1.5 text-xs font-semibold text-[#17243B] dark:text-[#F5F7FF] transition hover:border-[#245FCC] dark:hover:border-[#36D9F5]"
             >
-              {t("common.details", "Details")} <ExternalLink className="h-3 w-3 text-cyan-400" />
+              {t("common.details", "Details")} <ExternalLink className="h-3 w-3 text-[#245FCC] dark:text-[#36D9F5]" />
             </Link>
             <Link
               to={`/track?id=${issue.id}`}
-              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 border border-white/20 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-600/30 transition hover:shadow-cyan-400/40 hover:scale-105 active:scale-95"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#245FCC] dark:bg-[#5B8EFF] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#080D1C] transition hover:brightness-110"
             >
               <Navigation className="h-3 w-3" /> {t("nav.track", "Track")}
             </Link>

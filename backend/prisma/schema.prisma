@@ -3,27 +3,30 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {
-  id             Int                  @id @default(autoincrement())
-  name           String
-  email          String               @unique
-  password       String
-  role           String               @default("USER")
-  ward           String?
-  department     String?
-  phone          String?
-  preferredLanguage String @default("en")
-  createdAt      DateTime             @default(now())
-  issues         Issue[]
-  assignedIssues Issue[]              @relation("AssignedEngineer")
-  approvedIssues Issue[]              @relation("ApprovedBy")
-  statusChanges  IssueStatusHistory[]
-  comments       Comment[]
-  votes          Vote[]
+  id                Int                  @id @default(autoincrement())
+  name              String
+  email             String               @unique
+  password          String
+  role              String               @default("USER")
+  ward              String?
+  department        String?
+  phone             String?
+  avatarUrl         String?
+  preferredLanguage String               @default("en")
+  createdAt         DateTime             @default(now())
+  issues            Issue[]
+  assignedIssues    Issue[]              @relation("AssignedEngineer")
+  approvedIssues    Issue[]              @relation("ApprovedBy")
+  statusChanges     IssueStatusHistory[]
+  comments          Comment[]
+  votes             Vote[]
+  advertisements    Advertisement[]      @relation("AdCreatedBy")
 }
 
 model Issue {
@@ -70,6 +73,7 @@ model Issue {
 model IssueImage {
   id        Int      @id @default(autoincrement())
   url       String
+  publicId  String?
   createdAt DateTime @default(now())
   issueId   Int
   issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
@@ -123,4 +127,25 @@ model AuthLog {
   @@index([eventType])
   @@index([createdAt])
   @@index([failureReason])
+}
+
+model Advertisement {
+  id             Int       @id @default(autoincrement())
+  title          String
+  description    String
+  videoUrl       String
+  thumbnailUrl   String?
+  destinationUrl String?
+  advertiserName String    @default("Civic Partner")
+  placement      String    @default("DASHBOARD")
+  isActive       Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdById    Int?
+  createdBy      User?     @relation("AdCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isActive])
+  @@index([startsAt, endsAt])
 }

@@ -137,14 +137,25 @@ export default function ReportIssue() {
   };
 
   const addPhotos = (fileList) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    const maxBytes = 5 * 1024 * 1024;
     const room = MAX_PHOTOS - photos.length;
-    const next = Array.from(fileList)
-      .slice(0, room)
-      .map((file) => {
-        const url = URL.createObjectURL(file);
-        objectUrls.current.push(url);
-        return { url, file };
-      });
+    const picked = Array.from(fileList).slice(0, room);
+    const invalid = picked.find((f) => !allowed.includes(f.type) || f.size > maxBytes);
+    if (invalid) {
+      setErrors((e) => ({
+        ...e,
+        photos: !allowed.includes(invalid.type)
+          ? "Only JPG, PNG, WEBP, or GIF images are allowed."
+          : "Each image must be 5MB or smaller.",
+      }));
+      return;
+    }
+    const next = picked.map((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrls.current.push(url);
+      return { url, file };
+    });
     setPhotos((p) => [...p, ...next]);
     setErrors((e) => ({ ...e, photos: undefined }));
   };
@@ -389,9 +400,15 @@ export default function ReportIssue() {
               </p>
               <p className="mt-1.5 text-slate-300">
                 Predicted Category: <b className="text-white">{CATEGORY_LABELS[ai.category] || ai.category}</b> · Priority: <b className="text-amber-300">{ai.priority}</b>
+                {typeof ai.confidence === "number" && (
+                  <> · Confidence: <b className="text-cyan-300">{Math.round(ai.confidence * 100)}%</b></>
+                )}
                 <br />
                 Assigned Department: <b className="text-cyan-300">{ai.department}</b>
               </p>
+              {ai.disclaimer && (
+                <p className="mt-1 text-[11px] text-slate-400">{ai.disclaimer}</p>
+              )}
             </div>
             <button
               type="button"

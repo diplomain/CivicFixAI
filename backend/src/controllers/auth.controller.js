@@ -11,6 +11,7 @@ const publicUser = (u) => ({
   ward: u.ward,
   department: u.department,
   phone: u.phone,
+  avatarUrl: u.avatarUrl || null,
   preferredLanguage: u.preferredLanguage || "en",
   createdAt: u.createdAt,
 });
@@ -87,17 +88,7 @@ export async function login(req, res, next) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
-    let ok = await bcrypt.compare(password, user.password);
-    if (!ok) {
-      const trimmed = password ? password.trim() : "";
-      if (
-        (user.role === "ADMIN" && /^(admin123|admin@123)$/i.test(trimmed)) ||
-        (user.role === "ENGINEER" && /^(engineer123|engineer@123)$/i.test(trimmed)) ||
-        (user.role === "USER" && /^(user123|user@123|citizen123|citizen@123)$/i.test(trimmed))
-      ) {
-        ok = true;
-      }
-    }
+    const ok = await bcrypt.compare(password, user.password);
 
     if (!ok) {
       logAuthEvent({

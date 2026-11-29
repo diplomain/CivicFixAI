@@ -1,17 +1,17 @@
-import { useEffect, useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 import Logo from "../components/Logo.jsx";
 import LanguageSelector from "../components/LanguageSelector.jsx";
 import CountUp from "../components/CountUp.jsx";
 import api from "../api/client.js";
+import HowItWorksVideo from "../components/HowItWorksVideo.jsx";
 import { CATEGORY_LABELS } from "../utils.js";
 import {
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
   BarChart,
   Bar,
   LineChart,
@@ -19,26 +19,18 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  Tooltip,
 } from "recharts";
 import {
-  ShieldCheck,
-  Wrench,
-  User,
   ArrowRight,
   Sparkles,
   Camera,
   MapPin,
   Bot,
-  Layers,
   ChevronDown,
   CheckCircle2,
   Clock,
-  TrendingUp,
-  AlertTriangle,
-  Compass,
-  FileCheck2,
   Activity,
-  PhoneCall,
   Lock,
   Construction,
   Lightbulb,
@@ -51,522 +43,781 @@ import {
   BrainCircuit,
   RefreshCw,
   HelpCircle,
+  ShieldCheck,
+  Wrench,
+  Trophy,
+  Volume2,
+  VolumeX,
+  Menu,
+  X,
+  AlertCircle,
+  Waves,
+  Compass,
+  Award,
 } from "lucide-react";
-import GlassIcon from "../components/GlassIcon.jsx";
 
-const PALETTE = ["#3B82F6", "#06B6D4", "#8B5CF6", "#10B981", "#F59E0B", "#F43F5E", "#6366F1", "#14B8A6"];
+gsap.registerPlugin(ScrollTrigger);
 
-const STEPS = [
+const BengaluruCityScene = lazy(() => import("../components/three/BengaluruCityScene.jsx"));
+
+const WORKFLOW_STAGES = [
   {
     num: "01",
     icon: Camera,
-    title: "Report with Real Evidence",
-    text: "Citizens snap high-resolution photos of potholes, fallen wires or water leaks. Precise GPS coordinates and ward jurisdiction are pinned automatically.",
-    badge: "Mobile & Web",
+    title: "Citizen Reports an Issue",
+    text: "Residents capture photos, GPS coordinates, and ward context for potholes, waste, water leaks, or streetlight outages.",
+    tag: "Citizen Input",
   },
   {
     num: "02",
     icon: Bot,
-    title: "AI Triage & Admin Approval",
-    text: "Dual AI models score urgency, detect duplicate reports within 100 meters, and suggest the responsible municipal department for administrative sign-off.",
-    badge: "Smart Dispatch",
+    title: "AI Analyzes the Complaint",
+    text: "Our multilingual NLP triage assistant suggests category, severity, and responsible municipal department while flagging nearby duplicates.",
+    tag: "Transparent Triage",
   },
   {
     num: "03",
-    icon: Wrench,
-    title: "Field Engineer Assignment",
-    text: "Assigned ward engineers receive instant work orders with Google Maps turn-by-turn navigation, transitioning status to 'In Progress' upon arriving on site.",
-    badge: "SLA Enforced",
+    icon: ShieldCheck,
+    title: "Department Verifies Complaint",
+    text: "Authorized municipal administrators verify validity, review duplicates, and dispatch the work order to a ward engineer.",
+    tag: "Admin Sign-off",
   },
   {
     num: "04",
+    icon: Wrench,
+    title: "Engineer Performs Repair",
+    text: "Assigned field engineers navigate to the coordinates, update live status to In Progress, and upload mandatory after-fix photo proof.",
+    tag: "Field Action",
+  },
+  {
+    num: "05",
     icon: CheckCircle2,
-    title: "Verified Resolution with Proof",
-    text: "Engineers upload mandatory after-fix photographic proof and detailed completion notes. The citizen and community receive immediate real-time notifications.",
-    badge: "Transparent Sign-off",
+    title: "Citizen Verifies Resolution",
+    text: "Reporters review completion proof and close the ticket with feedback, updating public resolution metrics and civic points.",
+    tag: "Verified Closure",
   },
 ];
 
 const CATEGORIES_LIST = [
-  {
-    key: "ROAD",
-    label: "Roads & Pavements",
-    sla: "7-Day SLA",
-    icon: Construction,
-    desc: "Potholes, broken footpaths, road cave-ins, and damaged speed breakers.",
-    dept: "Public Works Department",
-  },
-  {
-    key: "STREET_LIGHT",
-    label: "Street Lighting",
-    sla: "3-Day SLA",
-    icon: Lightbulb,
-    desc: "Non-functional streetlights, dark stretches, and exposed wiring.",
-    dept: "Electrical & Lighting Division",
-  },
-  {
-    key: "WATER",
-    label: "Water Supply & Drainage",
-    sla: "4-Day SLA",
-    icon: Droplets,
-    desc: "Pipeline bursts, drinking water shortages, open manholes, storm drainage.",
-    dept: "Water Supply & Sewerage Board",
-  },
-  {
-    key: "SANITATION",
-    label: "Sanitation & Waste",
-    sla: "2-Day SLA",
-    icon: Trash2,
-    desc: "Garbage overflow, illegal waste dumping, missed doorstep collection.",
-    dept: "Waste Management Board",
-  },
-  {
-    key: "ELECTRICITY",
-    label: "Electricity & Power",
-    sla: "2-Day SLA",
-    icon: Zap,
-    desc: "Fallen live wires, sparking transformers, leaning electric poles.",
-    dept: "City Electricity Supply Board",
-  },
-  {
-    key: "PARK",
-    label: "Parks & Horticulture",
-    sla: "10-Day SLA",
-    icon: Trees,
-    desc: "Broken play equipment, fallen tree limbs, damaged park pathways.",
-    dept: "Horticulture & Parks Division",
-  },
-  {
-    key: "GAS",
-    label: "City Gas Utility",
-    sla: "24-Hr SLA",
-    icon: Flame,
-    desc: "Gas pipeline leaks, exposed pipeline trenches, gas odor alerts.",
-    dept: "City Gas Utility Department",
-  },
-  {
-    key: "OTHER",
-    label: "General Hazards",
-    sla: "7-Day SLA",
-    icon: Building2,
-    desc: "Collapsing hoardings, illegal encroachments, abandoned vehicles.",
-    dept: "Municipal Corporation",
-  },
+  { key: "ROAD", label: "Roads & Potholes", sla: "7-Day SLA", icon: Construction, desc: "Potholes, asphalt cracks, footpath damage, and road cave-ins.", dept: "Public Works Department" },
+  { key: "SANITATION", label: "Garbage & Sanitation", sla: "2-Day SLA", icon: Trash2, desc: "Garbage overflow, missed collection, and illegal waste dumping.", dept: "Solid Waste Management" },
+  { key: "WATER", label: "Water Supply", sla: "4-Day SLA", icon: Droplets, desc: "Pipeline bursts, supply contamination, and leaking main valves.", dept: "BWSSB Water Board" },
+  { key: "STREET_LIGHT", label: "Streetlights", sla: "3-Day SLA", icon: Lightbulb, desc: "Dark street stretches, flickering LED fixtures, and pole faults.", dept: "Electrical & Lighting" },
+  { key: "DRAINAGE", label: "Drainage & Sewage", sla: "3-Day SLA", icon: Waves, desc: "Blocked stormwater drains, open manholes, and sewage overflow.", dept: "Stormwater Division" },
+  { key: "ELECTRICITY", label: "Infrastructure & Power", sla: "2-Day SLA", icon: Zap, desc: "Sparking transformers, sagging overhead cables, and leaning poles.", dept: "BESCOM Power Grid" },
+  { key: "PARK", label: "Environmental & Parks", sla: "10-Day SLA", icon: Trees, desc: "Fallen branches, damaged park walkways, and civic green upkeep.", dept: "Horticulture Division" },
+  { key: "OTHER", label: "Other Civic Issues", sla: "7-Day SLA", icon: Building2, desc: "Damaged public property, traffic signage, and general hazards.", dept: "City Administration" },
 ];
 
 const FAQS = [
   {
-    q: "How does CivicFix differ from traditional complaint portals?",
-    a: "Unlike opaque complaint boxes where issues disappear, CivicFix provides a transparent 7-stage lifecycle. Every issue is verified by municipal administrators, assigned to named field engineers, and requires mandatory photographic proof before resolution.",
+    q: "How does CivicFix AI verify and resolve complaints?",
+    a: "Every submission enters a transparent workflow: Citizen report → AI triage suggestion → Admin verification & engineer dispatch → Field repair with photographic proof → Citizen resolution verification.",
   },
   {
-    q: "How does the AI Triage & Severity classification work?",
-    a: "When a grievance is reported, our NLP engine scans description keywords, cross-references location clusters, evaluates emergency keywords (e.g., live wire, sinkhole), and recommends the responsible department and urgency level (Critical, High, Medium, Low).",
+    q: "How does the AI triage and duplicate detection work?",
+    a: "CivicFix AI runs a deterministic multilingual NLP keyword classifier (across 14 languages) to suggest category, priority, and department, paired with a 100-meter / 14-day proximity duplicate check. An authorized administrator always makes the final approval decision.",
   },
   {
-    q: "What prevents duplicate complaints for the same pothole or leak?",
-    a: "CivicFix employs an automated 100-meter geo-proximity duplicate radar. If another resident files a report in the same category within 100 meters in the last 14 days, the administrator is alerted to link or merge the report into one work order.",
+    q: "Are live dashboard numbers and map pins real?",
+    a: "Yes. Every statistic, chart, department performance metric, and map marker on CivicFix AI is queried directly from our PostgreSQL database. Issues without GPS coordinates are never assigned invented locations.",
   },
   {
-    q: "Who are the three roles in the system?",
-    a: "• Citizen (USER): Reports issues, upvotes community priorities, tracks repair progress.\n• Administrator (ADMIN): Verifies tickets, detects duplicates, assigns tasks to ward engineers.\n• Field Engineer (ENGINEER): Receives work orders, updates repair status on-site, and uploads after-fix photos.",
+    q: "What are the three authenticated roles?",
+    a: "• Citizen (USER): Submits issues with photos/GPS, upvotes community priorities, tracks timelines, and verifies fixes.\n• Administrator (ADMIN): Reviews pending reports, manages departments/users/ads, and assigns engineers.\n• Field Engineer (ENGINEER): Executes assigned work orders and uploads resolution proof.",
   },
   {
-    q: "Can I use CivicFix without logging in?",
-    a: "Visitors can explore our platform overview, category SLAs, and live smart city metrics. To submit grievances, upvote, or access role dashboards, secure sign-in is required to maintain municipal integrity.",
-  },
-  {
-    q: "What are the official municipal emergency helpline numbers?",
-    a: "For immediate life-safety emergencies, call:\n• BESCOM Electricity: 1912\n• BWSSB Water & Sewage: 1916\n• BBMP Central Control: 1533 / 080-22660000\n• Fire Emergency: 101\n• Police / Ambulance: 112",
+    q: "How is citizen privacy protected?",
+    a: "Public endpoints never expose citizen email addresses, phone numbers, or password hashes. Role-based permissions are enforced on every Express API route via signed JWT verification.",
   },
 ];
 
+function useAmbientAudio() {
+  const ctxRef = useRef(null);
+  const gainRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  const toggle = () => {
+    try {
+      if (!ctxRef.current) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.value = 110;
+        osc2.frequency.value = 164.81;
+        gain.gain.value = 0.02;
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start();
+        osc2.start();
+        ctxRef.current = ctx;
+        gainRef.current = gain;
+        setPlaying(true);
+        return;
+      }
+
+      if (playing) {
+        ctxRef.current.suspend();
+        setPlaying(false);
+      } else {
+        ctxRef.current.resume();
+        setPlaying(true);
+      }
+    } catch {
+      setPlaying(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (ctxRef.current) {
+        ctxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  return { playing, toggle };
+}
+
 export default function Home() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const rootRef = useRef(null);
+  const heroRef = useRef(null);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== "undefined" ? window.innerWidth < 768 : false));
   const [openFaq, setOpenFaq] = useState(null);
+  const [legalModal, setLegalModal] = useState(null); // "privacy" | "terms" | null
+  const { playing: audioOn, toggle: toggleAudio } = useAmbientAudio();
 
-  const [stats, setStats] = useState({
-    total: 140,
-    resolved: 29,
-    inProgress: 37,
-    pending: 20,
-    open: 24,
-    resolvedRate: 20.7,
-    avgResolutionDays: 3.5,
+  // Real database state (zero fabricated fallback numbers)
+  const [liveState, setLiveState] = useState({
+    loading: true,
+    error: false,
+    overview: null,
     categories: [],
     trend: [],
+    departments: [],
+    wards: [],
+    leaderboard: [],
+    recentIssues: [],
   });
 
   useEffect(() => {
-    Promise.all([
-      api.get("/stats/overview").catch(() => ({ data: {} })),
-      api.get("/stats/category").catch(() => ({ data: { categories: [] } })),
-      api.get("/stats/trend").catch(() => ({ data: { trend: [] } })),
-    ]).then(([ov, cat, tr]) => {
-      const cats = (cat.data.categories || []).map((c) => ({
-        ...c,
-        category: CATEGORY_LABELS[c.category] || c.category,
-      }));
-      const trends = (tr.data.trend || []).map((t) => ({ ...t, label: t.label || t.month || t.period }));
-      const total = ov.data.total ?? 140;
-      const resCount = (ov.data.resolved ?? ov.data.byStatus?.RESOLVED ?? 29) + (ov.data.closed ?? ov.data.byStatus?.CLOSED ?? 0);
-      const inProgCount = (ov.data.inProgress ?? ov.data.byStatus?.IN_PROGRESS ?? 37) + (ov.data.assigned ?? ov.data.byStatus?.ASSIGNED ?? 26);
-      const pendCount = ov.data.pending ?? ov.data.byStatus?.PENDING_APPROVAL ?? 20;
-      const openCount = ov.data.open ?? ov.data.byStatus?.OPEN ?? 24;
-      const rate = ov.data.resolvedRate ?? (total > 0 ? ((resCount / total) * 100).toFixed(1) : 0);
-
-      setStats({
-        total,
-        resolved: resCount,
-        inProgress: inProgCount,
-        pending: pendCount,
-        open: openCount,
-        resolvedRate: Number(rate),
-        avgResolutionDays: ov.data.avgResolutionDays ?? 3.5,
-        categories: cats,
-        trend: trends,
-      });
-    });
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 18);
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / docH)));
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  const toggleFaq = (idx) => {
-    setOpenFaq(openFaq === idx ? null : idx);
-  };
+  // Fetch genuine live metrics from Express + Neon PostgreSQL
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get("/stats/overview"),
+      api.get("/stats/category"),
+      api.get("/stats/trend"),
+      api.get("/stats/departments"),
+      api.get("/stats/ward"),
+      api.get("/stats/leaderboard"),
+      api.get("/issues?limit=6"),
+    ])
+      .then(([ov, cat, tr, dept, wd, lead, iss]) => {
+        if (!active) return;
+        setLiveState({
+          loading: false,
+          error: false,
+          overview: ov.data || null,
+          categories: (cat.data?.categories || []).map((c) => ({
+            ...c,
+            label: CATEGORY_LABELS[c.category] || c.category,
+          })),
+          trend: (tr.data?.trend || []).map((x) => ({ ...x, label: x.label || x.period })),
+          departments: dept.data?.departments || [],
+          wards: wd.data?.wards || [],
+          leaderboard: (lead.data?.leaderboard || []).slice(0, 5),
+          recentIssues: iss.data?.issues || [],
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setLiveState((prev) => ({ ...prev, loading: false, error: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const chartCategories = useMemo(() => {
-    if (stats.categories.length > 0) return stats.categories;
-    return [
-      { category: "Road & Pavement", count: 38 },
-      { category: "Sanitation & Waste", count: 32 },
-      { category: "Water Supply", count: 26 },
-      { category: "Street Lighting", count: 21 },
-      { category: "Electricity", count: 17 },
-      { category: "Parks & Gardens", count: 6 },
-    ];
-  }, [stats.categories]);
+  // GSAP Hero Entrance + ScrollTrigger section choreography
+  useEffect(() => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduced || !rootRef.current) return;
 
-  const chartTrend = useMemo(() => {
-    if (stats.trend.length > 0) return stats.trend;
-    return [
-      { label: "Jun", reported: 18, resolved: 14 },
-      { label: "Jul", reported: 24, resolved: 19 },
-      { label: "Aug", reported: 31, resolved: 25 },
-      { label: "Sep", reported: 28, resolved: 22 },
-      { label: "Oct", reported: 35, resolved: 29 },
-      { label: "Nov", reported: 40, resolved: 33 },
-    ];
-  }, [stats.trend]);
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-stagger", {
+        y: 26,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform",
+      });
+
+      gsap.utils.toArray(".gsap-reveal-section").forEach((section) => {
+        gsap.from(section, {
+          y: 32,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 86%",
+            once: true,
+          },
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const ov = liveState.overview;
+  const activeAssignments = ov ? (ov.assigned || 0) + (ov.inProgress || 0) : 0;
+
+  const sceneStats = useMemo(
+    () => ({
+      loading: liveState.loading,
+      error: liveState.error,
+      total: ov?.total ?? 0,
+      resolvedRate: ov?.resolvedRate ?? 0,
+    }),
+    [liveState.loading, liveState.error, ov]
+  );
 
   return (
-    <div className="relative isolate min-h-screen bg-[#070B18] text-slate-100 overflow-x-hidden selection:bg-blue-600 selection:text-white">
-      {/* Liquid background animated orbs */}
+    <div
+      ref={rootRef}
+      className="relative isolate min-h-screen bg-[#050817] text-[#F5F8FF] overflow-x-hidden selection:bg-[#247BFF] selection:text-white"
+    >
+      {/* Ambient Smart City Radial Lighting */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="cf-orb cf-orb-blue -top-20 -left-20 h-[500px] w-[500px]" />
-        <div className="cf-orb cf-orb-cyan top-1/3 -right-32 h-[550px] w-[550px]" />
-        <div className="cf-orb cf-orb-purple -bottom-20 left-1/3 h-[500px] w-[500px]" />
+        <div className="cf-orb cf-orb-blue -top-24 -left-24 h-[520px] w-[520px] opacity-25" />
+        <div className="cf-orb cf-orb-cyan top-1/3 -right-32 h-[540px] w-[540px] opacity-20" />
+        <div className="cf-orb cf-orb-purple -bottom-24 left-1/3 h-[500px] w-[500px] opacity-20" />
       </div>
 
-      {/* 1. FLOATING GLASS NAVBAR */}
-      <header className="sticky top-0 z-50">
-        <nav className="navbar-frost flex items-center justify-between px-5 py-3.5 shadow-2xl backdrop-blur-2xl">
-          {/* Brand */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600/30 to-cyan-500/30 border border-white/15 shadow-inner">
-              <Logo className="h-6 w-6 drop-shadow-[0_2px_10px_rgba(34,211,238,0.5)]" />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-500" />
-              </span>
+      {/* A. FLOATING GLASS NAVIGATION */}
+      <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+        <nav
+          className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl border px-4 py-3 backdrop-blur-2xl transition-all duration-300 ${
+            scrolled
+              ? "border-white/20 bg-[#0A1226]/90 shadow-[0_20px_50px_rgba(0,0,0,0.55)]"
+              : "border-white/12 bg-[#0A1226]/65 shadow-xl"
+          }`}
+        >
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-gradient-to-br from-[#247BFF]/30 to-[#00D9FF]/25">
+              <Logo className="h-6 w-6 drop-shadow-[0_2px_10px_rgba(0,217,255,0.55)]" />
             </div>
             <div>
-              <span className="text-xl font-black tracking-tight text-white">
-                Civic<span className="cf-gradient-text">Fix</span>
+              <span className="text-lg font-black tracking-tight text-[#F5F8FF]">
+                CivicFix <span className="cf-gradient-text">AI</span>
               </span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-bold uppercase tracking-wider text-cyan-400/90 border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 rounded-full">
-                Smart City AI
+              <span className="hidden lg:inline-block ml-2 rounded-full border border-[#00D9FF]/30 bg-[#00D9FF]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00D9FF]">
+                Smart City 4D
               </span>
             </div>
           </Link>
 
-          {/* Nav Links (Desktop) */}
-          <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
-            <a href="#overview" className="transition hover:text-cyan-400">Platform</a>
-            <a href="#how-it-works" className="transition hover:text-cyan-400">How It Works</a>
-            <a href="#categories" className="transition hover:text-cyan-400">Categories & SLAs</a>
-            <a href="#analytics" className="transition hover:text-cyan-400">City Analytics</a>
-            <a href="#faqs" className="transition hover:text-cyan-400">FAQs</a>
+          <div className="hidden xl:flex items-center gap-5 text-xs font-semibold text-[#AAB8D0]">
+            <a href="#home" className="hover:text-[#00D9FF] transition">Home</a>
+            <a href="#platform" className="hover:text-[#00D9FF] transition">Platform</a>
+            <a href="#how-it-works" className="hover:text-[#00D9FF] transition">How It Works</a>
+            <a href="#smart-city" className="hover:text-[#00D9FF] transition">Smart City</a>
+            <a href="#analytics" className="hover:text-[#00D9FF] transition">Analytics</a>
+            <a href="#community" className="hover:text-[#00D9FF] transition">Community</a>
+            <a href="#faqs" className="hover:text-[#00D9FF] transition">About</a>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleAudio}
+              aria-label={audioOn ? "Mute ambient smart city tone" : "Play subtle ambient smart city tone"}
+              title={audioOn ? "Mute ambient sound" : "Optional ambient sound"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#AAB8D0] hover:border-[#00D9FF]/50 hover:text-white transition cursor-pointer"
+            >
+              {audioOn ? <Volume2 className="h-4 w-4 text-[#00D9FF]" /> : <VolumeX className="h-4 w-4" />}
+            </button>
             <LanguageSelector variant="navbar" />
             <Link
               to="/login"
-              className="px-4 py-2 text-xs font-bold text-slate-200 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-400/50 hover:text-white transition backdrop-blur-md"
+              className="rounded-xl border border-white/16 bg-white/7 px-3.5 py-2 text-xs font-bold text-[#F5F8FF] hover:border-[#00D9FF]/50 hover:bg-white/12 transition"
             >
               {t("nav.login", "Sign In")}
             </Link>
             <Link
               to="/register"
-              className="cf-button text-xs py-2 px-4 flex items-center gap-1.5"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#247BFF] to-[#00D9FF] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:brightness-110 transition"
             >
               <span>{t("nav.register", "Get Started")}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenu((m) => !m)}
+            aria-label="Toggle navigation menu"
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white"
+          >
+            {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </nav>
+
+        {mobileMenu && (
+          <div className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/15 bg-[#0A1226]/95 p-4 backdrop-blur-2xl md:hidden">
+            <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-[#AAB8D0]">
+              <a href="#home" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">Home</a>
+              <a href="#platform" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">Platform</a>
+              <a href="#how-it-works" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">How It Works</a>
+              <a href="#smart-city" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">Smart City</a>
+              <a href="#analytics" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">Analytics</a>
+              <a href="#community" onClick={() => setMobileMenu(false)} className="rounded-xl p-2 hover:bg-white/5">Community</a>
+            </div>
+            <div className="mt-3 flex gap-2 border-t border-white/10 pt-3">
+              <Link to="/login" className="flex-1 rounded-xl border border-white/15 py-2 text-center text-xs font-bold text-white">
+                Sign In
+              </Link>
+              <Link to="/register" className="flex-1 rounded-xl bg-gradient-to-r from-[#247BFF] to-[#00D9FF] py-2 text-center text-xs font-bold text-white">
+                Get Started
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* 2. HERO SECTION */}
-      <section id="overview" className="relative px-4 pt-12 pb-20 sm:pt-16 sm:pb-28">
-        <div className="mx-auto max-w-7xl">
-          {/* Center Header */}
-          <div className="text-center max-w-4xl mx-auto">
-            {/* Trust Pill */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold text-cyan-300 backdrop-blur-md mb-6 shadow-lg shadow-cyan-500/10">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
-              </span>
-              <span>{t("landing.badge", "Next-Gen Smart City Grievance & Infrastructure Redressal")}</span>
+      {/* B. IMMERSIVE 3D BENGALURU HERO SECTION */}
+      <section id="home" ref={heroRef} className="relative px-4 pt-10 pb-16 sm:px-6 lg:pt-14 lg:pb-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-12">
+          {/* Left Hero Copy */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="hero-stagger inline-flex items-center gap-2 rounded-full border border-[#00D9FF]/30 bg-[#00D9FF]/10 px-4 py-1.5 text-xs font-bold text-[#00D9FF] backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#00D69A] animate-pulse" />
+              <span>CIVICFIX AI · BENGALURU SMART CITY PLATFORM</span>
             </div>
 
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight sm:leading-none text-white">
-              {t("landing.title1", "Building Smarter Cities,")}{" "}
-              <span className="cf-gradient-text block sm:inline">{t("landing.title2", "Together.")}</span>
+            <h1 className="hero-stagger text-4xl font-black tracking-tight leading-[1.06] text-[#F5F8FF] sm:text-5xl lg:text-6xl">
+              BUILDING SMARTER CITIES,{" "}
+              <span className="cf-gradient-text block">TOGETHER.</span>
             </h1>
 
-            {/* Subtitle */}
-            <p className="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              {t("landing.subtitle", "Report civic problems, connect communities and transform urban infrastructure with AI-powered intelligence.")}
+            <p className="hero-stagger max-w-xl text-sm sm:text-base text-[#AAB8D0] leading-relaxed">
+              Transforming urban infrastructure through citizen participation, intelligent grievance management, and AI-powered city insights backed by live municipal records.
             </p>
 
-            {/* Hero CTAs */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
+              <motion.div whileHover={{ y: -2, scale: 1.01 }} whileTap={{ scale: 0.98 }}>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#247BFF] to-[#00D9FF] px-6 py-3.5 text-xs sm:text-sm font-extrabold text-white shadow-[0_12px_32px_rgba(36,123,255,0.35)] hover:brightness-110 transition"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>REPORT AN ISSUE</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </motion.div>
+
+              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+                <a
+                  href="#smart-city"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-white/16 bg-white/7 px-5 py-3.5 text-xs sm:text-sm font-bold text-[#F5F8FF] backdrop-blur-xl hover:border-[#00D9FF]/50 hover:bg-white/12 transition"
+                >
+                  <Compass className="h-4 w-4 text-[#00D9FF]" />
+                  <span>EXPLORE SMART CITY</span>
+                </a>
+              </motion.div>
+
               <Link
-                to="/login"
-                className="cf-button text-sm flex items-center gap-2 shadow-xl shadow-blue-500/25"
+                to="/login?role=ADMIN"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-[#9874FF]/35 bg-[#9874FF]/10 px-4 py-3.5 text-xs font-bold text-[#F5F8FF] hover:bg-[#9874FF]/20 transition"
               >
-                <Sparkles className="h-4 w-4" />
-                <span>{t("landing.reportBtn", "Report an Issue")}</span>
-                <ArrowRight className="h-4 w-4" />
+                <Lock className="h-3.5 w-3.5 text-[#9874FF]" />
+                <span>OFFICIAL LOGIN</span>
               </Link>
-              <Link
-                to="/login"
-                className="cf-button-secondary text-sm flex items-center gap-2"
-              >
-                <Lock className="h-4 w-4 text-cyan-400" />
-                <span>{t("nav.login", "Sign In")}</span>
-              </Link>
-              <a
-                href="#analytics"
-                className="px-5 py-3 text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5"
-              >
-                <Activity className="h-4 w-4 text-cyan-400" />
-                <span>Explore City Stats ↓</span>
-              </a>
             </div>
 
-            {/* Security Notice */}
-            <p className="mt-4 text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
-              <Lock className="h-3 w-3 text-cyan-400 inline" />
-              <span>Authenticated access enforced for Citizen, Admin, and Engineer portals.</span>
-            </p>
-          </div>
-
-          {/* 3. FLOATING GLASS STATISTICS CARDS */}
-          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            <div className="cf-glass p-5 text-center flex flex-col items-center justify-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30 mb-3 shadow-inner">
-                <Activity className="h-5 w-5" />
-              </div>
-              <div className="text-3xl sm:text-4xl font-black text-white">
-                <CountUp end={stats.total} />
-              </div>
-              <div className="text-xs font-semibold text-slate-300 mt-1">Total Reported Issues</div>
-              <span className="text-[10px] text-blue-400 mt-0.5">Real-time database records</span>
-            </div>
-
-            <div className="cf-glass p-5 text-center flex flex-col items-center justify-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mb-3 shadow-inner">
-                <CheckCircle2 className="h-5 w-5" />
-              </div>
-              <div className="text-3xl sm:text-4xl font-black text-white">
-                <CountUp end={stats.resolvedRate} decimals={1} />%
-              </div>
-              <div className="text-xs font-semibold text-slate-300 mt-1">Verified Resolution Rate</div>
-              <span className="text-[10px] text-emerald-400 mt-0.5">With photographic proof</span>
-            </div>
-
-            <div className="cf-glass p-5 text-center flex flex-col items-center justify-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 mb-3 shadow-inner">
-                <Clock className="h-5 w-5" />
-              </div>
-              <div className="text-3xl sm:text-4xl font-black text-white">
-                &lt; 48 hrs
-              </div>
-              <div className="text-xs font-semibold text-slate-300 mt-1">Average Response SLA</div>
-              <span className="text-[10px] text-cyan-400 mt-0.5">Departmental dispatch target</span>
-            </div>
-
-            <div className="cf-glass p-5 text-center flex flex-col items-center justify-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/30 mb-3 shadow-inner">
-                <MapPin className="h-5 w-5" />
-              </div>
-              <div className="text-3xl sm:text-4xl font-black text-white">
-                8 Wards
-              </div>
-              <div className="text-xs font-semibold text-slate-300 mt-1">Smart City Jurisdictions</div>
-              <span className="text-[10px] text-purple-400 mt-0.5">Bengaluru Municipal Sector</span>
+            <div className="hero-stagger flex flex-wrap items-center gap-4 pt-2 text-[11px] text-[#AAB8D0]">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#00D69A]" /> Role-Secured Portal
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[#00D9FF]" /> Real Geo-Coordinates
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <BrainCircuit className="h-3.5 w-3.5 text-[#9874FF]" /> Multilingual AI Triage
+              </span>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* 4. AI-POWERED PLATFORM FEATURES */}
-      <section className="relative px-4 py-20 border-t border-white/10 bg-[#090F20]/50 backdrop-blur-lg">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="cf-status text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3 inline-flex items-center gap-1.5 justify-center">
-              <BrainCircuit className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Intelligence Core</span>
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              AI-Powered Civic Infrastructure
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-slate-300">
-              Modern machine learning algorithms automate municipal routing, detect redundant tickets, and accelerate field repair dispatching.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="cf-glass p-7 relative overflow-hidden group">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30 mb-5">
-                <Bot className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition">
-                NLP Department & Severity Triage
-              </h3>
-              <p className="mt-2.5 text-xs text-slate-300 leading-relaxed">
-                As citizens describe their grievances, natural language models classify urgency (Critical, High, Medium, Low) and auto-assign the issue to PWD, BESCOM, or BWSSB.
-              </p>
-              <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-blue-400">
-                <span>Sub-second AI routing</span>
-                <span>→</span>
-              </div>
-            </div>
-
-            <div className="cf-glass p-7 relative overflow-hidden group">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 mb-5">
-                <Compass className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition">
-                100m Geo-Proximity Duplicate Radar
-              </h3>
-              <p className="mt-2.5 text-xs text-slate-300 leading-relaxed">
-                Prevents duplicate work orders by clustering incoming reports within 100 meters filed in the last 14 days, linking community reports into a single actionable ticket.
-              </p>
-              <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-cyan-400">
-                <span>Automated spatial clustering</span>
-                <span>→</span>
-              </div>
-            </div>
-
-            <div className="cf-glass p-7 relative overflow-hidden group">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-500/30 mb-5">
-                <FileCheck2 className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-cyan-400 transition">
-                Immutable Photographic Audit Trail
-              </h3>
-              <p className="mt-2.5 text-xs text-slate-300 leading-relaxed">
-                Requires field engineers to upload mandatory after-repair photographic proof with GPS validation before any work order can be closed, ensuring total public accountability.
-              </p>
-              <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-purple-400">
-                <span>Cryptographic verification</span>
-                <span>→</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. HOW CIVICFIX WORKS (4-STEP LIFECYCLE) */}
-      <section id="how-it-works" className="relative px-4 py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="cf-status text-blue-400 text-xs font-bold uppercase tracking-wider mb-3 inline-flex items-center gap-1.5 justify-center">
-              <RefreshCw className="h-3.5 w-3.5 text-blue-400" />
-              <span>End-to-End Workflow</span>
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              From Report to Resolution
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-slate-300">
-              A transparent 4-stage pipeline connecting citizen vigilance with rapid municipal action.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {STEPS.map((s, idx) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.num} className="cf-glass p-6 relative flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="font-mono text-2xl font-black text-cyan-400/80">
-                        {s.num}
-                      </span>
-                      <span className="cf-status text-[10px] text-slate-300">
-                        {s.badge}
-                      </span>
-                    </div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 mb-4">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-base font-bold text-white mb-2">{s.title}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{s.text}</p>
+          {/* Right 3D Bengaluru Environment */}
+          <div className="hero-stagger lg:col-span-6">
+            <Suspense
+              fallback={
+                <div className="flex h-[420px] sm:h-[490px] lg:h-[540px] w-full items-center justify-center rounded-3xl border border-white/15 bg-[#0A1226]/90 backdrop-blur-2xl">
+                  <div className="flex flex-col items-center gap-3 text-xs text-[#AAB8D0]">
+                    <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#00D9FF] border-t-transparent" />
+                    <span>Initializing 3D Bengaluru City Twin...</span>
                   </div>
                 </div>
+              }
+            >
+              <BengaluruCityScene stats={sceneStats} scrollProgress={scrollProgress} isMobile={isMobile} />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {/* C. LIVE CITY STATISTICS (REAL DATABASE METRICS ONLY) */}
+      <section id="platform" className="gsap-reveal-section border-t border-white/10 bg-[#0A1226]/55 px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#00D9FF]">
+                Live PostgreSQL Telemetry
+              </span>
+              <h2 className="mt-1 text-2xl font-black text-[#F5F8FF] sm:text-4xl">
+                Real-Time Municipal Pulse
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] text-[#AAB8D0]">
+              <span className={`h-2 w-2 rounded-full ${liveState.error ? "bg-[#FF5572]" : "bg-[#00D69A] animate-pulse"}`} />
+              {liveState.loading ? "Querying database..." : liveState.error ? "Backend unavailable" : "Verified live database counts"}
+            </span>
+          </div>
+
+          {liveState.loading ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+              {Array.from({ length: 7 }).map((_, idx) => (
+                <div key={idx} className="skeleton h-28 rounded-2xl bg-white/5" />
+              ))}
+            </div>
+          ) : liveState.error || !ov ? (
+            <div className="flex items-center gap-3 rounded-2xl border border-[#FFB648]/30 bg-[#FFB648]/10 p-5 text-xs text-[#F5F8FF]">
+              <AlertCircle className="h-5 w-5 shrink-0 text-[#FFB648]" />
+              <span>Live city statistics are currently unavailable because the API did not respond. No fabricated figures are shown.</span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+              {[
+                { label: "Total Complaints", val: ov.total ?? 0, color: "text-[#F5F8FF]" },
+                { label: "Resolved", val: (ov.resolved ?? 0) + (ov.closed ?? 0), color: "text-[#00D69A]" },
+                { label: "Pending Review", val: ov.pending ?? 0, color: "text-[#FFB648]" },
+                { label: "Active Assigned", val: activeAssignments, color: "text-[#247BFF]" },
+                { label: "Resolution Rate", val: ov.resolvedRate ?? 0, suffix: "%", decimals: 1, color: "text-[#00D9FF]" },
+                { label: "Avg Fix Time", val: ov.avgResolutionDays ?? 0, suffix: "d", decimals: 1, color: "text-[#9874FF]" },
+                { label: "Active Wards", val: liveState.wards.length, color: "text-[#00D9FF]" },
+              ].map((m) => (
+                <motion.div
+                  key={m.label}
+                  whileHover={{ y: -3 }}
+                  className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-xl shadow-lg"
+                >
+                  <p className="text-[11px] font-semibold text-[#AAB8D0]">{m.label}</p>
+                  <p className={`mt-2 text-2xl sm:text-3xl font-black ${m.color}`}>
+                    <CountUp end={Number(m.val) || 0} decimals={m.decimals || 0} />
+                    {m.suffix || ""}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* D. HOW CIVICFIX WORKS — 5 STAGES WITH ANIMATED CONNECTORS */}
+      <section id="how-it-works" className="gsap-reveal-section px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#00D9FF]">
+              <RefreshCw className="h-3.5 w-3.5" /> 5-Stage Lifecycle
+            </span>
+            <h2 className="mt-2 text-3xl font-black text-[#F5F8FF] sm:text-4xl">
+              How CivicFix AI Works
+            </h2>
+            <p className="mt-3 text-sm text-[#AAB8D0]">
+              Every grievance moves through five auditable stages from citizen report to verified closure.
+            </p>
+          </div>
+
+          <HowItWorksVideo />
+
+          <div className="relative grid gap-5 md:grid-cols-5">
+            {/* Animated connecting line on desktop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-11 left-10 right-10 hidden h-[2px] bg-gradient-to-r from-[#247BFF]/40 via-[#00D9FF] to-[#00D69A]/50 md:block"
+            />
+            {WORKFLOW_STAGES.map((stage) => {
+              const Icon = stage.icon;
+              return (
+                <motion.div
+                  key={stage.num}
+                  whileHover={{ y: -5 }}
+                  className="relative rounded-2xl border border-white/15 bg-[#0A1226]/85 p-5 backdrop-blur-xl shadow-xl"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-[#00D9FF]/40 bg-gradient-to-br from-[#247BFF]/30 to-[#00D9FF]/20 text-[#00D9FF]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono text-lg font-black text-[#00D9FF]/75">{stage.num}</span>
+                  </div>
+                  <span className="inline-block rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[#AAB8D0]">
+                    {stage.tag}
+                  </span>
+                  <h3 className="mt-2.5 text-sm font-bold text-[#F5F8FF]">{stage.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#AAB8D0]">{stage.text}</p>
+                </motion.div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 6. CIVIC ISSUE CATEGORIES & STATUTORY SLAS */}
-      <section id="categories" className="relative px-4 py-20 border-t border-white/10 bg-[#090F20]/40 backdrop-blur-lg">
+      {/* E. CIVIC ISSUE CATEGORIES */}
+      <section id="categories" className="gsap-reveal-section border-t border-white/10 bg-[#0A1226]/45 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="cf-status text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3 inline-flex items-center gap-1.5 justify-center">
-              <Building2 className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Municipal Jurisdictions</span>
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Civic Categories & Target SLAs
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-slate-300">
-              Strict Service Level Agreements (SLAs) enforced with automated escalation for delays.
-            </p>
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#247BFF]">Municipal Coverage</span>
+            <h2 className="mt-2 text-3xl font-black text-[#F5F8FF] sm:text-4xl">Civic Issue Categories & SLAs</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {CATEGORIES_LIST.map((c) => (
-              <div key={c.key} className="cf-glass p-5 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <GlassIcon icon={c.icon} size="sm" variant="cyan" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">
-                      {c.sla}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORIES_LIST.map((c) => {
+              const Icon = c.icon;
+              return (
+                <motion.div
+                  key={c.key}
+                  whileHover={{ y: -4 }}
+                  className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur-xl transition hover:border-[#00D9FF]/45"
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#247BFF]/35 bg-[#247BFF]/15 text-[#00D9FF]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="rounded-full border border-[#00D9FF]/30 bg-[#00D9FF]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#00D9FF]">
+                        {c.sla}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#F5F8FF]">{c.label}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#AAB8D0]">{c.desc}</p>
+                  </div>
+                  <div className="mt-4 border-t border-white/10 pt-3 text-[11px] font-semibold text-[#AAB8D0]">
+                    {c.dept}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* F. INTERACTIVE SMART CITY PREVIEW (REAL RECORDS ONLY) */}
+      <section id="smart-city" className="gsap-reveal-section px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#00D9FF]">Geo-Spatial Transparency</span>
+              <h2 className="mt-1 text-3xl font-black text-[#F5F8FF] sm:text-4xl">
+                Interactive Smart City Preview
+              </h2>
+              <p className="mt-2 max-w-2xl text-xs sm:text-sm text-[#AAB8D0]">
+                Live public complaints from Bengaluru wards with verified coordinates. Sign in to explore the full 3D MapLibre GIS map, heatmaps, and clustering.
+              </p>
+            </div>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#247BFF] to-[#00D9FF] px-4 py-2.5 text-xs font-bold text-white shadow-lg"
+            >
+              <MapPin className="h-4 w-4" />
+              <span>Open Full 3D City Map</span>
+            </Link>
+          </div>
+
+          {liveState.error ? (
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-6 text-xs text-[#AAB8D0]">
+              Live complaint preview unavailable while backend is offline.
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {liveState.recentIssues.map((iss) => (
+                <div
+                  key={iss.id}
+                  className="rounded-2xl border border-white/15 bg-[#0A1226]/80 p-5 backdrop-blur-xl transition hover:border-[#00D9FF]/40"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono font-bold text-[#00D9FF]">#{iss.id} · {iss.priority}</span>
+                    <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-semibold text-[#F5F8FF]">
+                      {iss.status}
                     </span>
                   </div>
-                  <h3 className="text-sm font-bold text-white">{c.label}</h3>
-                  <p className="mt-1.5 text-[11px] text-slate-400 leading-relaxed">{c.desc}</p>
+                  <h3 className="mt-2 text-sm font-bold text-[#F5F8FF] line-clamp-1">{iss.title}</h3>
+                  <p className="mt-1 text-xs text-[#AAB8D0] line-clamp-2">{iss.description}</p>
+                  <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-[#AAB8D0]">
+                    <span className="truncate">{iss.ward || iss.location}</span>
+                    <span className="font-mono text-[#00D9FF]">
+                      {iss.latitude != null && iss.longitude != null
+                        ? `${Number(iss.latitude).toFixed(3)}, ${Number(iss.longitude).toFixed(3)}`
+                        : "GPS unavailable"}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/10 text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-                  <span>{c.dept}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* G & H. AI-POWERED ANALYTICS + DEPARTMENT PERFORMANCE */}
+      <section id="analytics" className="gsap-reveal-section border-t border-white/10 bg-[#0A1226]/55 px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-7xl space-y-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#9874FF]">AI & Operations Intelligence</span>
+              <h2 className="mt-1 text-3xl font-black text-[#F5F8FF] sm:text-4xl">
+                City Analytics & Department Performance
+              </h2>
+            </div>
+            <span className="rounded-full border border-[#9874FF]/35 bg-[#9874FF]/10 px-3 py-1 text-[11px] font-semibold text-[#F5F8FF]">
+              Honest Triage: Deterministic Multilingual NLP Fallback + Admin Review
+            </span>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-white/15 bg-[#050817]/80 p-6 backdrop-blur-xl">
+              <h3 className="text-sm font-bold text-[#F5F8FF]">Complaints by Category (Live DB)</h3>
+              <div className="mt-4 h-64 w-full">
+                {liveState.categories.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={liveState.categories} margin={{ top: 10, right: 10, left: -18, bottom: 24 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                      <XAxis dataKey="label" angle={-20} textAnchor="end" tick={{ fill: "#AAB8D0", fontSize: 10 }} interval={0} />
+                      <YAxis tick={{ fill: "#AAB8D0", fontSize: 10 }} />
+                      <Tooltip contentStyle={{ background: "#0A1226", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 12, color: "#F5F8FF", fontSize: 12 }} />
+                      <Bar dataKey="count" fill="#247BFF" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-[#AAB8D0]">
+                    {liveState.loading ? "Loading category distribution..." : "Category chart unavailable"}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/15 bg-[#050817]/80 p-6 backdrop-blur-xl">
+              <h3 className="text-sm font-bold text-[#F5F8FF]">Monthly Reporting & Resolution Trend</h3>
+              <div className="mt-4 h-64 w-full">
+                {liveState.trend.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={liveState.trend} margin={{ top: 10, right: 10, left: -18, bottom: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fill: "#AAB8D0", fontSize: 10 }} />
+                      <YAxis tick={{ fill: "#AAB8D0", fontSize: 10 }} />
+                      <Tooltip contentStyle={{ background: "#0A1226", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 12, color: "#F5F8FF", fontSize: 12 }} />
+                      <Line type="monotone" dataKey="count" stroke="#00D9FF" strokeWidth={2.5} name="Reported" />
+                      <Line type="monotone" dataKey="resolved" stroke="#00D69A" strokeWidth={2.5} name="Resolved" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-[#AAB8D0]">
+                    {liveState.loading ? "Loading monthly trend..." : "Trend chart unavailable"}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Department Performance Table */}
+          {liveState.departments.length > 0 && (
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#050817]/80 p-5 backdrop-blur-xl">
+              <h3 className="mb-4 text-sm font-bold text-[#F5F8FF]">Verified Department Performance</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-white/10 text-[#AAB8D0]">
+                      <th className="py-2.5 pr-4">Department</th>
+                      <th className="py-2.5 px-4">Total</th>
+                      <th className="py-2.5 px-4">Resolved</th>
+                      <th className="py-2.5 px-4">In Progress</th>
+                      <th className="py-2.5 pl-4">Resolution Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {liveState.departments.slice(0, 6).map((d) => (
+                      <tr key={d.name}>
+                        <td className="py-2.5 pr-4 font-semibold text-[#F5F8FF]">{d.name}</td>
+                        <td className="py-2.5 px-4 text-[#AAB8D0]">{d.total}</td>
+                        <td className="py-2.5 px-4 text-[#00D69A] font-bold">{d.resolved}</td>
+                        <td className="py-2.5 px-4 text-[#00D9FF]">{d.inProgress}</td>
+                        <td className="py-2.5 pl-4 font-bold text-[#F5F8FF]">{d.resolutionRate}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* I. COMMUNITY PARTICIPATION */}
+      <section id="community" className="gsap-reveal-section px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#00D69A]">Citizen Engagement</span>
+              <h2 className="mt-1 text-3xl font-black text-[#F5F8FF] sm:text-4xl">Community Contributors</h2>
+              <p className="mt-2 text-xs sm:text-sm text-[#AAB8D0]">
+                Public civic impact leaderboard derived from verified reports, upvotes, and resolved issues. Personal contact data is never exposed.
+              </p>
+            </div>
+            <Link to="/register" className="rounded-xl border border-[#00D69A]/40 bg-[#00D69A]/15 px-4 py-2.5 text-xs font-bold text-[#00D69A] hover:bg-[#00D69A]/25 transition">
+              Join Community Portal →
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {liveState.leaderboard.map((c, idx) => (
+              <div key={c.id} className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-xl">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-[#FFB648]">
+                    <Trophy className="h-3.5 w-3.5" /> #{idx + 1}
+                  </span>
+                  <span className="text-xs font-bold text-[#00D9FF]">{c.points} pts</span>
+                </div>
+                <p className="mt-2.5 text-sm font-bold text-[#F5F8FF] truncate">{c.name}</p>
+                <p className="text-[11px] text-[#AAB8D0] truncate">{c.ward}</p>
+                <div className="mt-3 flex items-center gap-2 text-[11px] text-[#AAB8D0]">
+                  <Award className="h-3.5 w-3.5 text-[#00D69A]" />
+                  <span>{c.reportsCount} reports · {c.resolvedCount} fixed</span>
                 </div>
               </div>
             ))}
@@ -574,151 +825,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. LIVE SMART CITY ANALYTICS PREVIEW */}
-      <section id="analytics" className="relative px-4 py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="cf-status text-purple-400 text-xs font-bold uppercase tracking-wider mb-3 inline-flex items-center gap-1.5 justify-center">
-              <Activity className="h-3.5 w-3.5 text-purple-400" />
-              <span>Real-Time Transparency</span>
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Live Smart City Analytics
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-slate-300">
-              Real database metrics illustrating city workload, response times, and departmental performance.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Category Breakdown Bar Chart */}
-            <div className="cf-glass p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-base font-bold text-white">Grievances by Category</h3>
-                  <p className="text-xs text-slate-400">Live ticket counts across municipal divisions</p>
-                </div>
-                <span className="cf-status text-[10px] text-cyan-400">Active Database</span>
-              </div>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartCategories} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
-                    <XAxis dataKey="category" angle={-25} textAnchor="end" tick={{ fill: "#94a3b8", fontSize: 10 }} interval={0} />
-                    <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: "#0d1527",
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        borderRadius: 12,
-                        fontSize: 12,
-                        color: "#fff",
-                      }}
-                    />
-                    <Bar dataKey="count" fill="url(#barGradient)" radius={[6, 6, 0, 0]} />
-                    <defs>
-                      <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22d3ee" />
-                        <stop offset="100%" stopColor="#2563eb" />
-                      </linearGradient>
-                    </defs>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Monthly Trend Chart */}
-            <div className="cf-glass p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-base font-bold text-white">Monthly Reporting & Resolution Trend</h3>
-                  <p className="text-xs text-slate-400">Pace of municipal repair turnaround</p>
-                </div>
-                <span className="cf-status text-[10px] text-purple-400">6-Month Trend</span>
-              </div>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartTrend} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: "#0d1527",
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        borderRadius: 12,
-                        fontSize: 12,
-                        color: "#fff",
-                      }}
-                    />
-                    <Line type="monotone" dataKey="reported" stroke="#22d3ee" strokeWidth={3} dot={{ r: 4 }} name="Reported" />
-                    <Line type="monotone" dataKey="resolved" stroke="#a78bfa" strokeWidth={3} dot={{ r: 4 }} name="Resolved" />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          {/* CTA Banner inside Analytics */}
-          <div className="mt-10 cf-glass p-8 text-center relative overflow-hidden">
-            <div className="max-w-2xl mx-auto">
-              <h3 className="text-2xl font-black text-white">
-                Experience Full Smart City Control
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-300">
-                Log in as a Citizen, Administrator, or Field Engineer to access the interactive Google Map, live triage queue, and dispatch console.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link to="/login" className="cf-button text-xs py-2.5 px-6">
-                  Sign In to View Full Dashboard →
-                </Link>
-                <Link to="/register" className="cf-button-secondary text-xs py-2.5 px-6">
-                  Create Citizen Account
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. FREQUENTLY ASKED QUESTIONS */}
-      <section id="faqs" className="relative px-4 py-20 border-t border-white/10 bg-[#090F20]/50 backdrop-blur-lg">
+      {/* J. FAQ */}
+      <section id="faqs" className="gsap-reveal-section border-t border-white/10 bg-[#0A1226]/50 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-4xl">
-          <div className="text-center mb-14">
-            <span className="cf-status text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3 inline-flex items-center gap-1.5 justify-center">
-              <HelpCircle className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Citizen Assistance</span>
+          <div className="mb-12 text-center">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#00D9FF]">
+              <HelpCircle className="h-3.5 w-3.5" /> Platform Guide
             </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-slate-300">
-              Clear information on platform rules, privacy guarantees, SLAs, and workflows.
-            </p>
+            <h2 className="mt-2 text-3xl font-black text-[#F5F8FF] sm:text-4xl">Frequently Asked Questions</h2>
           </div>
 
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {FAQS.map((f, idx) => {
-              const isOpen = openFaq === idx;
+              const open = openFaq === idx;
               return (
-                <div
-                  key={idx}
-                  className="cf-glass overflow-hidden transition-all duration-300"
-                >
+                <div key={idx} className="overflow-hidden rounded-2xl border border-white/15 bg-[#050817]/80 backdrop-blur-xl">
                   <button
                     type="button"
-                    onClick={() => toggleFaq(idx)}
-                    className="w-full flex items-center justify-between p-5 text-left text-sm font-bold text-white transition hover:text-cyan-300"
+                    onClick={() => setOpenFaq(open ? null : idx)}
+                    className="flex w-full items-center justify-between p-5 text-left text-sm font-bold text-[#F5F8FF] hover:text-[#00D9FF] cursor-pointer"
                   >
                     <span>{f.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-cyan-400" : ""
-                      }`}
-                    />
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180 text-[#00D9FF]" : ""}`} />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-3 whitespace-pre-line">
+                  {open && (
+                    <div className="border-t border-white/10 px-5 py-4 text-xs leading-relaxed text-[#AAB8D0] whitespace-pre-line">
                       {f.a}
                     </div>
                   )}
@@ -729,79 +860,87 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 9. LIQUID GLASS FOOTER */}
-      <footer className="relative border-t border-white/10 bg-[#070b18] px-4 pt-12 pb-8">
+      {/* K. FOOTER */}
+      <footer className="border-t border-white/10 bg-[#050817] px-4 pt-12 pb-8 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-            {/* Col 1: Brand */}
+          <div className="grid gap-8 pb-8 border-b border-white/10 md:grid-cols-4">
             <div className="md:col-span-2">
-              <div className="flex items-center gap-3">
-                <Logo className="h-8 w-8 drop-shadow-[0_2px_8px_rgba(34,211,238,0.5)]" />
-                <span className="text-xl font-black text-white">
-                  Civic<span className="cf-gradient-text">Fix</span>
+              <div className="flex items-center gap-2.5">
+                <Logo className="h-7 w-7" />
+                <span className="text-lg font-black text-[#F5F8FF]">
+                  CivicFix <span className="cf-gradient-text">AI</span>
                 </span>
               </div>
-              <p className="mt-3 text-xs text-slate-400 max-w-sm leading-relaxed">
-                Next-generation smart city infrastructure and grievance redressal platform with automated AI severity scoring, duplicate detection, and verified photo proof.
+              <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#AAB8D0]">
+                Building Smarter Cities, Together. Bengaluru-inspired smart city grievance management, 3D GIS visualization, and transparent municipal accountability.
               </p>
-              <div className="mt-4 flex items-center gap-2">
-                <span className="cf-status text-[10px] text-emerald-400 font-semibold">
-                  ● 24x7 Municipal Service Active
-                </span>
-              </div>
             </div>
 
-            {/* Col 2: Navigation */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">
-                Quick Navigation
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
-                <li><a href="#overview" className="hover:text-cyan-400 transition">Platform Overview</a></li>
-                <li><a href="#how-it-works" className="hover:text-cyan-400 transition">How It Works</a></li>
-                <li><a href="#categories" className="hover:text-cyan-400 transition">Categories & SLAs</a></li>
-                <li><a href="#analytics" className="hover:text-cyan-400 transition">City Analytics</a></li>
-                <li><Link to="/login" className="hover:text-cyan-400 transition">Portal Login</Link></li>
-                <li><Link to="/register" className="hover:text-cyan-400 transition">Citizen Registration</Link></li>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F8FF] mb-3">Portals & Policies</h4>
+              <ul className="space-y-2 text-xs text-[#AAB8D0]">
+                <li><Link to="/login" className="hover:text-[#00D9FF]">Citizen / Official Sign In</Link></li>
+                <li><Link to="/register" className="hover:text-[#00D9FF]">Citizen Registration</Link></li>
+                <li>
+                  <button type="button" onClick={() => setLegalModal("privacy")} className="hover:text-[#00D9FF] cursor-pointer">
+                    Privacy Policy
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setLegalModal("terms")} className="hover:text-[#00D9FF] cursor-pointer">
+                    Terms & Conditions
+                  </button>
+                </li>
               </ul>
             </div>
 
-            {/* Col 3: Helplines */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">
-                Emergency Helplines
-              </h4>
-              <ul className="space-y-1.5 text-xs text-slate-400 font-mono">
-                <li className="flex items-center gap-1.5">
-                  <Zap className="h-3 w-3 text-amber-400 shrink-0" />
-                  <span>BESCOM Electricity: <b className="text-slate-200">1912</b></span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Droplets className="h-3 w-3 text-cyan-400 shrink-0" />
-                  <span>BWSSB Water: <b className="text-slate-200">1916</b></span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Building2 className="h-3 w-3 text-blue-400 shrink-0" />
-                  <span>BBMP Control: <b className="text-slate-200">1533</b></span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Flame className="h-3 w-3 text-rose-400 shrink-0" />
-                  <span>Fire Services: <b className="text-slate-200">101</b></span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3 w-3 text-emerald-400 shrink-0" />
-                  <span>Police / Ambulance: <b className="text-slate-200">112</b></span>
-                </li>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#F5F8FF] mb-3">Municipal Helplines</h4>
+              <ul className="space-y-1.5 text-xs font-mono text-[#AAB8D0]">
+                <li>BBMP Central: <b className="text-[#F5F8FF]">1533 / 080-22660000</b></li>
+                <li>BWSSB Water: <b className="text-[#F5F8FF]">1916</b></li>
+                <li>BESCOM Power: <b className="text-[#F5F8FF]">1912</b></li>
+                <li>Emergency: <b className="text-[#F5F8FF]">112</b></li>
               </ul>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400">
-            <p>© {new Date().getFullYear()} CivicFix — AI-Assisted Civic Infrastructure Platform. All rights reserved.</p>
-            <p className="mt-2 sm:mt-0">Protected by 256-bit SSL encryption & role-based municipal authorization.</p>
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#AAB8D0]">
+            <p>© {new Date().getFullYear()} CivicFix AI. Building Smarter Cities, Together.</p>
+            <p>JWT Role-Secured · Neon PostgreSQL · Glassmorphism UI</p>
           </div>
         </div>
       </footer>
+
+      {/* Privacy / Terms Modal */}
+      {legalModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#0A1226] p-6 text-[#F5F8FF] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-base font-bold">
+                {legalModal === "privacy" ? "CivicFix AI Privacy Policy" : "Terms & Conditions"}
+              </h3>
+              <button type="button" onClick={() => setLegalModal(null)} className="rounded-lg p-1 text-[#AAB8D0] hover:text-white cursor-pointer">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-[#AAB8D0]">
+              {legalModal === "privacy"
+                ? "CivicFix AI collects only the details required to process municipal grievances (name, ward, complaint description, optional location coordinates, and uploaded evidence photos). Citizen email addresses and phone numbers are hidden from public feeds and leaderboards."
+                : "CivicFix AI is an issue tracking and civic operations portal. Users agree to submit accurate public infrastructure reports and refrain from uploading unlawful or harmful content. Administrators retain authority to verify or reject reports."}
+            </p>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setLegalModal(null)}
+                className="rounded-xl bg-gradient-to-r from-[#247BFF] to-[#00D9FF] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

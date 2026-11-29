@@ -69,7 +69,7 @@ export default function DashboardSidebar({
 
   return (
     <aside
-      className={`cf-glass hidden lg:flex flex-col border border-white/15 bg-[#0C162B]/80 backdrop-blur-2xl shadow-2xl transition-all duration-300 rounded-3xl p-3 shrink-0 ${
+      className={`cf-role-sidebar cf-glass hidden lg:flex flex-col border border-white/15 bg-[#0C162B]/80 backdrop-blur-2xl shadow-2xl transition-all duration-300 rounded-3xl p-3 shrink-0 ${
         collapsed ? "w-20" : "w-64"
       }`}
     >

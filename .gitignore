@@ -10,3 +10,6 @@ dist/
 .DS_Store
 *.log
 backend/prisma/*.bak
+.neon
+.env.local
+.backups/

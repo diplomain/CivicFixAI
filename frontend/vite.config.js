@@ -19,5 +19,18 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          charts: ["recharts"],
+          maps: ["leaflet", "leaflet.heat", "leaflet.markercluster"],
+          maplibre: ["maplibre-gl"],
+          three: ["three", "@react-three/fiber"],
+          motion: ["gsap", "framer-motion"],
+          i18n: ["i18next", "react-i18next"],
+        },
+      },
+    },
   },
 });

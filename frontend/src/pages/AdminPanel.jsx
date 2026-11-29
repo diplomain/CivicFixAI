@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { fmtDate, timeAgo, apiError, CATEGORY_LABELS, CATEGORY_EMOJI, STATUS_META, WARDS } from "../utils.js";
 import { StatusBadge, PriorityBadge, CategoryChip } from "../components/Badges.jsx";
 import GlassIcon from "../components/GlassIcon.jsx";
+import AdminAdsManager from "../components/AdminAdsManager.jsx";
 import {
   Clock,
   Activity,
@@ -33,6 +34,7 @@ import {
   BarChart3,
   TrendingDown,
   FileText,
+  Film,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -60,6 +62,7 @@ const TABS = [
   { id: "auth", label: "Auth Security Audit", icon: ShieldCheck },
   { id: "logs", label: "Activity Logs", icon: FileBarChart },
   { id: "users", label: "User Directory", icon: Users },
+  { id: "ads", label: "Advertisements", icon: Film },
   { id: "archive", label: "Archive", icon: Archive },
   { id: "export", label: "Export & Reports", icon: FileSpreadsheet },
 ];
@@ -501,7 +504,7 @@ export default function AdminPanel() {
                   onClick={() => setTab(t.id)}
                   className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20"
+                      ? "bg-gradient-to-r from-[#D4A843] to-[#F2D28A] text-[#0B1120] shadow-lg shadow-amber-500/25 ring-1 ring-amber-300/40"
                       : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -1338,6 +1341,15 @@ export default function AdminPanel() {
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB 10: CITIZEN VIDEO ADVERTISEMENTS MANAGEMENT
+            ======================================================== */}
+        {tab === "ads" && (
+          <div className="mt-6">
+            <AdminAdsManager onToast={showToast} />
           </div>
         )}
       </div>

@@ -19,7 +19,7 @@ export async function authenticate(req, res, next) {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await prisma.user.findUnique({
       where: { id: payload.id },
-      select: { id: true, name: true, email: true, role: true, ward: true },
+      select: { id: true, name: true, email: true, role: true, ward: true, department: true, avatarUrl: true },
     });
     if (!user) {
       logAuthEvent({
@@ -77,7 +77,7 @@ export async function optionalAuth(req, res, next) {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await prisma.user.findUnique({
       where: { id: payload.id },
-      select: { id: true, name: true, email: true, role: true, ward: true },
+      select: { id: true, name: true, email: true, role: true, ward: true, department: true, avatarUrl: true },
     });
     if (user) req.user = user;
     next();

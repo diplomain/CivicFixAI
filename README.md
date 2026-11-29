@@ -1,82 +1,50 @@
-# CivicFixAI – Smart Civic Issue Reporting & Management Platform
+# CivicFix AI – Immersive Smart City Grievance & Operations Platform
 
 <p align="center">
-  <strong>Making cities smarter through transparent civic issue reporting.</strong>
+  <strong>Building Smarter Cities, Together.</strong>
 </p>
 
-<p align="center">
-  A full-stack civic grievance management platform connecting citizens, administrators, and municipal engineers.
-</p>
+A full-stack smart city grievance management platform connecting Citizens, Municipal Administrators, and Field Engineers with role-based glassmorphism dashboards, an interactive 3D Bengaluru homepage, MapLibre 3D GIS mapping, Neon PostgreSQL via Prisma 6, and Cloudinary persistent media storage.
 
-<p align="center">
-  ![React](https://img.shields.io/badge/React-18-blue)
-  ![Node.js](https://img.shields.io/badge/Node.js-Backend-green)
-  ![Express](https://img.shields.io/badge/Express-API-black)
-  ![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748)
-  ![License](https://img.shields.io/badge/License-MIT-blue)
-</p>
+## Key Features
 
----
+- **Immersive 3D Homepage**: Procedural Bengaluru-inspired React Three Fiber / Three.js city twin, GSAP ScrollTrigger choreography, Framer Motion micro-interactions, WebGL fallback, and live PostgreSQL telemetry.
+- **3D Smart City Map**: MapLibre GL JS 3D ward extrusions and color-coded complaint pins with 2D Leaflet fallback and accessible list view.
+- **Role-Based Glassmorphism Themes**:
+  - **Admin**: Royal Navy & Gold Command Center + Advertisement Management.
+  - **Citizen**: Emerald & Teal Light Glassmorphism Portal + Citizen-Only 16:9 Sponsored Video Cards.
+  - **Engineer**: Indigo & Cyan Field Operations Workspace.
+- **Transparent AI Triage & Duplicate Radar**: Deterministic multilingual NLP classification across 14 languages (with explicit review disclaimer) and 100-meter proximity duplicate detection.
+- **Production Security & Storage**: `bcryptjs` password hashing, JWT role guards, Helmet headers, rate limiting, magic-byte upload validation, Cloudinary production storage, and Vercel single-project serverless configuration.
 
-## 🌍 Overview
+## Technology Stack
 
-CivicFixAI is a modern full-stack civic issue reporting, verification, and grievance redressal system.
+- **Frontend**: React 18, Vite 6, Tailwind CSS 4, Three.js / `@react-three/fiber`, `maplibre-gl`, Leaflet, GSAP, Framer Motion, Recharts, `i18next`.
+- **Backend**: Node.js (ESM), Express 4, Prisma 6, `bcryptjs`, `jsonwebtoken`, `helmet`, `express-rate-limit`, `multer`.
+- **Database**: Neon PostgreSQL (`DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` direct migrations).
+- **Storage & Hosting**: Cloudinary image storage + Vercel (`vercel.json` + `api/index.js`).
 
-Citizens can report civic problems such as potholes, garbage accumulation, damaged streetlights, and water leakage. Administrators verify complaints and assign work orders, while municipal engineers manage field repairs and submit completion evidence.
+## Local Setup
 
-The platform combines role-based access control, NLP-powered issue classification, interactive mapping, analytics, and an AI-powered assistant.
+1. Copy `.env.example` and `backend/.env.example` to `.env` / `backend/.env` and fill in your Neon PostgreSQL, `JWT_SECRET`, and Cloudinary credentials.
+2. Install dependencies:
+   ```bash
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+3. Validate & migrate database:
+   ```bash
+   cd backend
+   npx prisma generate --schema=prisma/schema.prisma
+   npx prisma migrate deploy --schema=prisma/schema.prisma
+   ```
+4. Run locally:
+   ```bash
+   npm run dev:backend
+   npm run dev:frontend
+   ```
 
-## ✨ Key Features
+## Production Verification Checklist
 
-- 👤 Three-tier role-based authentication: USER, ADMIN, ENGINEER.
-- 📍 Interactive Leaflet maps with marker clustering and heatmaps.
-- 🤖 NLP-based issue classification and priority detection.
-- 💬 AI assistant backed by live database queries.
-- 📊 Role-specific analytics dashboards.
-- 🔍 Automatic duplicate issue detection.
-- 📸 Evidence and resolution photo uploads.
-- 🔄 Five-stage issue lifecycle management.
-- 🔐 JWT authentication and protected API endpoints.
-- 📱 Responsive user interface with emerald liquid glassmorphism design.
-
----
-
-## 📸 Application Screenshots
-
-## 📸 Application Screenshots
-
-### Home Page
-![Home Page](screenshots/h.png)
-
-### Citizen Dashboard
-![Citizen Dashboard](screenshots/city.png)
-
-### Admin Dashboard
-![Admin Dashboard](screenshots/admin.png)
-
-### Engineer Dashboard
-![Engineer Dashboard](screenshots/image.png)
-## 🏗️ System Architecture
-
-For the complete architecture diagram, see
-[Architecture Documentation](docs/architecture.md).
-
-## 🧰 Technology Stack
-
-**Frontend:** React 18, Vite, Tailwind CSS 4, Axios, React Router, Recharts, Leaflet.
-
-**Backend:** Node.js, Express.js, Prisma ORM, SQLite.
-
-**AI:** NLP classification and modular conversational query engine.
-
-**Security:** JWT, bcryptjs, express-validator.
-## 📖 Documentation
-
-- [Installation Guide](docs/installation.md)
-- [System Architecture](docs/architecture.md)
-- [Project Report](docs/report-draft.md)
-- [Presentation Outline](docs/ppt-outline.md)
-
----
-
-> Continue with the existing sections: Demo Accounts, Issue Lifecycle, Setup Instructions, API Reference, Leaflet Map Features, and Repository Structure.
+- Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`, `CLIENT_ORIGIN`, `VITE_API_URL=/api`, and `CLOUDINARY_*` in Vercel Project Settings.
+- Verify `GET /api/health` returns `{"status":"ok","database":"connected","storage":"cloudinary"}`.

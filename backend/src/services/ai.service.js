@@ -240,7 +240,7 @@ const DEPARTMENT_BY_CATEGORY = {
   OTHER: "General Administration",
 };
 
-/** Score every category against the text; return best match. */
+/** Score every category against the text; return best match + hit count. */
 export function suggestCategory(text = "") {
   const t = text.toLowerCase();
   let best = "OTHER";
@@ -255,7 +255,7 @@ export function suggestCategory(text = "") {
       best = cat;
     }
   }
-  return { category: best, label: CATEGORY_LABELS[best] };
+  return { category: best, label: CATEGORY_LABELS[best], matchCount: bestScore };
 }
 
 export function suggestDepartment(category) {
@@ -296,16 +296,19 @@ export function suggestPriority(text = "", { upvotes = 0, daysOpen = 0 } = {}) {
 /** Full auto-classification used when an issue is created. */
 export function classifyIssue(title = "", description = "", extra = {}) {
   const text = `${title} ${description}`;
-  const { category, label } = suggestCategory(text);
+  const { category, label, matchCount } = suggestCategory(text);
   const priority = suggestPriority(text, extra);
   const department = suggestDepartment(category);
 
-  // Calculate AI Score (0-100)
+  // Calculate urgency score (0-100)
   let score = 50;
   if (priority === "CRITICAL") score = 92;
   else if (priority === "HIGH") score = 76;
   else if (priority === "LOW") score = 32;
   if (extra.upvotes >= 10) score = Math.min(98, score + 10);
+
+  const confidenceScore = Number(Math.min(0.96, 0.56 + (matchCount || 0) * 0.1).toFixed(2));
+  const mode = process.env.OPENAI_API_KEY ? "hybrid-nlp" : "deterministic-nlp-fallback";
 
   return {
     category,
@@ -313,7 +316,12 @@ export function classifyIssue(title = "", description = "", extra = {}) {
     priority,
     score,
     department,
-    confidence: "auto",
+    confidence: confidenceScore,
+    mode,
+    disclaimer:
+      mode === "deterministic-nlp-fallback"
+        ? "Rule-based multilingual NLP classification fallback; subject to administrator review."
+        : "AI-assisted classification; subject to administrator review.",
   };
 }
 

@@ -9,17 +9,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.18.0",
     "axios": "^1.7.9",
+    "framer-motion": "^14.14.0",
+    "gsap": "^3.15.1",
     "i18next": "^27.2.4",
     "leaflet": "^1.9.4",
     "leaflet.heat": "^0.2.0",
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^1.67.0",
+    "maplibre-gl": "^6.20.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^18.0.3",
     "react-router-dom": "^6.28.1",
-    "recharts": "^2.15.1"
+    "recharts": "^2.15.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.7",

@@ -1,0 +1,264 @@
+/* ============================================================================
+ * CIVICFIX AI — AURORA GLASSMORPHISM CITIZEN PORTAL DESIGN SYSTEM
+ * Accessibility-first tokens for Dark & Light Mode scoped cleanly to [data-role="USER"]
+ * Preserves Admin (Royal Navy + Gold) and Engineer (Indigo + Cyan) themes.
+ * ============================================================================ */
+
+/* --- LIGHT MODE CITIZEN TOKENS --- */
+html[data-role="USER"]:not(.dark) {
+  --cp-bg: #f3f6fc;
+  --cp-bg-secondary: #eaf0f9;
+  --cp-card: #ffffff;
+  --cp-glass-bg: rgba(255, 255, 255, 0.86);
+  --cp-glass-elevated: rgba(255, 255, 255, 0.94);
+  --cp-glass-soft: rgba(234, 240, 249, 0.82);
+  --cp-text: #17243b;
+  --cp-text-secondary: #475872;
+  --cp-text-muted: #697b94;
+  --cp-blue: #245fcc;
+  --cp-cyan: #087fad;
+  --cp-purple: #704cc0;
+  --cp-success: #087f5b;
+  --cp-warning: #945900;
+  --cp-danger: #c12f48;
+  --cp-border: rgba(30, 50, 85, 0.13);
+  --cp-border-strong: rgba(36, 95, 204, 0.28);
+  --cp-shadow: 0 12px 32px -12px rgba(23, 36, 59, 0.1), 0 2px 10px -2px rgba(23, 36, 59, 0.05);
+  --cp-nav-bg: rgba(255, 255, 255, 0.88);
+  color-scheme: light;
+}
+
+/* --- DARK MODE CITIZEN TOKENS --- */
+html.dark[data-role="USER"] {
+  --cp-bg: #080d1c;
+  --cp-bg-secondary: #10182d;
+  --cp-card: #151f36;
+  --cp-glass-bg: rgba(21, 31, 54, 0.78);
+  --cp-glass-elevated: rgba(16, 24, 45, 0.9);
+  --cp-glass-soft: rgba(16, 24, 45, 0.65);
+  --cp-text: #f5f7ff;
+  --cp-text-secondary: #c0cadb;
+  --cp-text-muted: #91a0b9;
+  --cp-blue: #5b8eff;
+  --cp-cyan: #36d9f5;
+  --cp-purple: #a58bff;
+  --cp-success: #39d6a0;
+  --cp-warning: #ffc46b;
+  --cp-danger: #ff7185;
+  --cp-border: rgba(255, 255, 255, 0.14);
+  --cp-border-strong: rgba(54, 217, 245, 0.34);
+  --cp-shadow: 0 18px 44px -16px rgba(3, 6, 18, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --cp-nav-bg: rgba(8, 13, 28, 0.86);
+  color-scheme: dark;
+}
+
+/* --- TYPOGRAPHY --- */
+html[data-role="USER"] body {
+  font-family: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--cp-text) !important;
+  background-color: var(--cp-bg) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-role="USER"]:not(.dark) body {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 10% 8%, rgba(36, 95, 204, 0.09), transparent 58%),
+    radial-gradient(ellipse 55% 40% at 90% 10%, rgba(8, 127, 173, 0.08), transparent 56%),
+    radial-gradient(ellipse 48% 36% at 75% 88%, rgba(112, 76, 192, 0.06), transparent 60%),
+    linear-gradient(170deg, #f3f6fc 0%, #eaf0f9 100%) !important;
+}
+
+html.dark[data-role="USER"] body {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 12% 8%, rgba(91, 142, 255, 0.18), transparent 60%),
+    radial-gradient(ellipse 52% 42% at 88% 12%, rgba(54, 217, 245, 0.12), transparent 58%),
+    radial-gradient(ellipse 46% 36% at 80% 86%, rgba(165, 139, 255, 0.12), transparent 60%),
+    linear-gradient(170deg, #080d1c 0%, #10182d 100%) !important;
+}
+
+html[data-role="USER"] h1,
+html[data-role="USER"] h2,
+html[data-role="USER"] h3,
+html[data-role="USER"] h4 {
+  font-family: "Manrope", "Inter", "Noto Sans", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* --- NAVBAR & FOOTER ADAPTIVE SURFACES --- */
+html[data-role="USER"] header nav.navbar-frost {
+  background: var(--cp-nav-bg) !important;
+  border-bottom: 1px solid var(--cp-border) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+
+html[data-role="USER"] footer {
+  background: var(--cp-bg-secondary) !important;
+  border-top: 1px solid var(--cp-border) !important;
+  color: var(--cp-text-secondary) !important;
+}
+
+/* --- AURORA GLASS PANELS (16-22px backdrop blur) --- */
+.cf-aurora-panel {
+  background: var(--cp-glass-bg, rgba(21, 31, 54, 0.78));
+  border: 1px solid var(--cp-border, rgba(255, 255, 255, 0.14));
+  box-shadow: var(--cp-shadow, 0 18px 44px -16px rgba(3, 6, 18, 0.75));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: var(--cp-text, #f5f7ff);
+}
+
+.cf-aurora-elevated {
+  background: var(--cp-glass-elevated, rgba(16, 24, 45, 0.9));
+  border: 1px solid var(--cp-border, rgba(255, 255, 255, 0.14));
+  box-shadow: var(--cp-shadow, 0 18px 44px -16px rgba(3, 6, 18, 0.75));
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  color: var(--cp-text, #f5f7ff);
+}
+
+.cf-aurora-soft {
+  background: var(--cp-glass-soft, rgba(16, 24, 45, 0.65));
+  border: 1px solid var(--cp-border, rgba(255, 255, 255, 0.14));
+  color: var(--cp-text, #f5f7ff);
+}
+
+/* Text utility classes guaranteed accessible in BOTH Dark and Light Citizen Modes */
+.cf-text-primary {
+  color: var(--cp-text, #f5f7ff);
+}
+.cf-text-secondary {
+  color: var(--cp-text-secondary, #c0cadb);
+}
+.cf-text-muted {
+  color: var(--cp-text-muted, #91a0b9);
+}
+
+/* Adaptive inputs inside Citizen Portal */
+html[data-role="USER"] .cf-aurora-input {
+  background-color: var(--cp-bg-secondary) !important;
+  border: 1px solid var(--cp-border) !important;
+  color: var(--cp-text) !important;
+}
+html[data-role="USER"] .cf-aurora-input::placeholder {
+  color: var(--cp-text-muted) !important;
+}
+html[data-role="USER"] .cf-aurora-input:focus {
+  border-color: var(--cp-blue) !important;
+  box-shadow: 0 0 0 3px rgba(91, 142, 255, 0.22) !important;
+}
+html[data-role="USER"] .cf-aurora-input option {
+  background-color: var(--cp-card);
+  color: var(--cp-text);
+}
+
+/* Fix standard .cf-glass cards across Citizen routes */
+html[data-role="USER"] .cf-glass {
+  background: var(--cp-glass-bg) !important;
+  border: 1px solid var(--cp-border) !important;
+  box-shadow: var(--cp-shadow) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  color: var(--cp-text) !important;
+}
+
+/* Restrained Aurora Gradients */
+.cf-grad-primary {
+  background: linear-gradient(110deg, #5b8eff 0%, #36d9f5 50%, #5b8eff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  animation: cfAuroraShift 9s ease-in-out infinite;
+}
+
+html[data-role="USER"]:not(.dark) .cf-grad-primary {
+  background: linear-gradient(110deg, #245fcc 0%, #087fad 50%, #245fcc 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.cf-grad-ai {
+  background: linear-gradient(110deg, #a58bff 0%, #5b8eff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+html[data-role="USER"]:not(.dark) .cf-grad-ai {
+  background: linear-gradient(110deg, #704cc0 0%, #245fcc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@keyframes cfAuroraShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Subtle interactive elevation */
+.cf-aurora-hover {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+.cf-aurora-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--cp-border-strong, rgba(54, 217, 245, 0.34));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-grad-primary {
+    animation: none !important;
+    background-position: 25% 50%;
+  }
+  .cf-aurora-hover,
+  .cf-aurora-hover:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Light-mode safety fallback for legacy Citizen sub-pages (e.g. ReportIssue, IssueDetail) */
+html[data-role="USER"]:not(.dark) main .card,
+html[data-role="USER"]:not(.dark) main .glass-card,
+html[data-role="USER"]:not(.dark) main [class*="bg-[#10182A]"],
+html[data-role="USER"]:not(.dark) main [class*="bg-[#0C162B]"],
+html[data-role="USER"]:not(.dark) main [class*="bg-slate-900"] {
+  background-color: #ffffff !important;
+  border-color: rgba(30, 50, 85, 0.13) !important;
+  color: #17243b !important;
+}
+
+html[data-role="USER"]:not(.dark) main .text-white,
+html[data-role="USER"]:not(.dark) main .text-slate-100,
+html[data-role="USER"]:not(.dark) main .text-slate-200 {
+  color: #17243b !important;
+}
+
+html[data-role="USER"]:not(.dark) main .text-slate-300,
+html[data-role="USER"]:not(.dark) main .text-slate-400 {
+  color: #475872 !important;
+}
+
+/* Preserve white text on explicit filled primary gradient links/buttons */
+html[data-role="USER"]:not(.dark) main a[class*="bg-gradient-to-r"],
+html[data-role="USER"]:not(.dark) main a[class*="bg-gradient-to-r"] *,
+html[data-role="USER"]:not(.dark) main button[class*="bg-gradient-to-r"],
+html[data-role="USER"]:not(.dark) main button[class*="bg-gradient-to-r"] *,
+html[data-role="USER"]:not(.dark) main .bg-\[\#245FCC\],
+html[data-role="USER"]:not(.dark) main .bg-\[\#245FCC\] *,
+html[data-role="USER"]:not(.dark) main .bg-\[\#087F5B\],
+html[data-role="USER"]:not(.dark) main .bg-\[\#087F5B\] * {
+  color: #ffffff !important;
+}

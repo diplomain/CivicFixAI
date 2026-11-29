@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import IssueCard from "../components/IssueCard.jsx";
 import FilterBar from "../components/FilterBar.jsx";
+import CitizenAdSection from "../components/CitizenAdCard.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { StatusBadge, PriorityBadge, CategoryChip } from "../components/Badges.jsx";
 import { fmtDate, timeAgo, apiError, CATEGORY_LABELS, CATEGORY_EMOJI, STATUS_META, issuePhoto } from "../utils.js";
 import { Search, Clock, ThumbsUp, Flame, Inbox, AlertCircle, X, Check, RotateCcw } from "lucide-react";
@@ -71,6 +73,7 @@ function SkeletonGrid() {
 
 export default function Issues() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState({ ...emptyFilters, category: params.get("category") || "" });
   const [data, setData] = useState({ issues: [], total: 0, page: 1, pages: 1 });
@@ -148,14 +151,14 @@ export default function Issues() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-400">
-                PUBLIC CIVIC REPOSITORY
+              <span className="rounded-xl border border-[#245FCC]/25 dark:border-[#5B8EFF]/30 bg-[#5B8EFF]/12 px-3 py-1 text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF]">
+                Public Civic Repository
               </span>
             </div>
-            <h1 className="mt-2 text-3xl font-black text-white sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-bold text-[#17243B] dark:text-[#F5F7FF] sm:text-4xl">
               {t("explore.title", "Live Public Grievances")}
             </h1>
-            <p className="mt-1 flex items-center gap-2 text-xs text-slate-400 sm:text-sm">
+            <p className="mt-1 flex items-center gap-2 text-xs text-[#475872] dark:text-[#C0CADB] sm:text-sm">
               <span className="chip chip-active">{data.total} {t("common.results", "reports")}</span>
               {t("explore.subtitle", "Search and filter by category, location, date, priority, or status")}
             </p>
@@ -189,6 +192,8 @@ export default function Issues() {
 
         {/* Filter Bar with date and priority filters */}
         <FilterBar filters={filters} onChange={changeFilter} onReset={reset} showDate={true} />
+
+        {user?.role === "USER" && <CitizenAdSection placement="FEED" />}
 
         {error && (
           <div className="mt-6 flex items-center gap-2 rounded-2xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs font-bold text-rose-300">
@@ -260,13 +265,13 @@ export default function Issues() {
           />
 
           <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
-            <div className="w-screen max-w-md transform overflow-y-auto border-l border-white/15 bg-[#0C162B]/95 p-6 shadow-2xl backdrop-blur-3xl transition-all duration-300">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="w-screen max-w-md transform overflow-y-auto border-l border-[#1E3255]/15 dark:border-white/14 bg-white/95 dark:bg-[#10182D]/95 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+              <div className="flex items-center justify-between border-b border-[#1E3255]/12 dark:border-white/10 pb-4">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-blue-400">#{drawerIssue.id}</span>
+                  <span className="font-mono text-sm font-bold text-[#245FCC] dark:text-[#5B8EFF]">#{drawerIssue.id}</span>
                   <CategoryChip category={drawerIssue.category} />
                 </div>
-                <button onClick={closeDrawer} className="text-slate-400 hover:text-white p-1 transition cursor-pointer">
+                <button onClick={closeDrawer} className="text-[#697B94] dark:text-[#91A0B9] hover:text-[#17243B] dark:hover:text-[#F5F7FF] p-1 transition cursor-pointer">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -292,31 +297,31 @@ export default function Issues() {
                   </div>
 
                   <div>
-                    <h2 className="text-xl font-bold text-white">{(drawerFull || drawerIssue).title}</h2>
-                    <p className="mt-2 text-slate-300 leading-relaxed">
+                    <h2 className="text-xl font-bold text-[#17243B] dark:text-[#F5F7FF]">{(drawerFull || drawerIssue).title}</h2>
+                    <p className="mt-2 text-[#475872] dark:text-[#C0CADB] leading-relaxed">
                       {(drawerFull || drawerIssue).description}
                     </p>
                   </div>
 
                   {/* Location & Metadata */}
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-2">
+                  <div className="rounded-2xl border border-[#1E3255]/12 dark:border-white/10 bg-[#EAF0F9] dark:bg-[#151F36] p-4 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Location:</span>
-                      <span className="font-bold text-white">{(drawerFull || drawerIssue).location}</span>
+                      <span className="text-[#697B94] dark:text-[#91A0B9]">Location:</span>
+                      <span className="font-semibold text-[#17243B] dark:text-[#F5F7FF]">{(drawerFull || drawerIssue).location}</span>
                     </div>
                     {(drawerFull || drawerIssue).ward && (
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Ward:</span>
-                        <span className="font-bold text-white">{(drawerFull || drawerIssue).ward}</span>
+                        <span className="text-[#697B94] dark:text-[#91A0B9]">Ward:</span>
+                        <span className="font-semibold text-[#17243B] dark:text-[#F5F7FF]">{(drawerFull || drawerIssue).ward}</span>
                       </div>
                     )}
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Reported On:</span>
-                      <span className="font-bold text-slate-300">{fmtDate((drawerFull || drawerIssue).createdAt)}</span>
+                      <span className="text-[#697B94] dark:text-[#91A0B9]">Reported On:</span>
+                      <span className="font-semibold text-[#475872] dark:text-[#C0CADB]">{fmtDate((drawerFull || drawerIssue).createdAt)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Community Upvotes:</span>
-                      <span className="font-bold text-amber-400 inline-flex items-center gap-1">
+                      <span className="text-[#697B94] dark:text-[#91A0B9]">Community Upvotes:</span>
+                      <span className="font-bold text-[#945900] dark:text-[#FFC46B] inline-flex items-center gap-1">
                         <ThumbsUp className="h-3.5 w-3.5" />
                         <span>{(drawerFull || drawerIssue).upvotes || 0}</span>
                       </span>

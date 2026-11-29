@@ -6,7 +6,13 @@ export function notFound(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
-  console.error(err);
+  const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  if (!isProd) {
+    console.error(err);
+  } else {
+    console.error("API Error:", err?.code || err?.name || "Error", err?.message || "");
+  }
+
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") return res.status(400).json({ error: "Image too large — max 5MB per file" });
     if (err.code === "LIMIT_FILE_COUNT") return res.status(400).json({ error: "Too many images — max 5 per upload" });
@@ -17,5 +23,8 @@ export function errorHandler(err, req, res, next) {
     if (err.code === "P2025") return res.status(404).json({ error: "Record not found" });
   }
   if (err.status) return res.status(err.status).json({ error: err.message });
-  res.status(500).json({ error: err.message || "Internal server error" });
+
+  res.status(500).json({
+    error: isProd ? "Internal server error" : err.message || "Internal server error",
+  });
 }

@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Smartphone,
   Download,
+  Camera,
 } from "lucide-react";
 
 export default function Profile() {
@@ -31,6 +32,7 @@ export default function Profile() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const [myIssues, setMyIssues] = useState(null);
   const [expandedIssue, setExpandedIssue] = useState(null);
   const [userStats, setUserStats] = useState({ points: 0, rank: "Civic Citizen", badges: [] });
@@ -93,19 +95,38 @@ export default function Profile() {
     }
   };
 
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("avatar", file, file.name);
+      const { data } = await api.post(`/users/${user.id}/avatar`, fd);
+      setProfile({ ...user, ...data.user });
+      setMessage("Profile picture updated successfully");
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
   if (!user) return null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 text-slate-100">
+    <div className="mx-auto max-w-6xl px-4 py-8 text-[#17243B] dark:text-[#F5F7FF]">
       {/* Page Header */}
       <div className="mb-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#245FCC]/25 dark:border-[#5B8EFF]/30 bg-[#5B8EFF]/12 px-3 py-1 text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF]">
           Citizen ID #{user.id} · {t("auth.verified", "Verified Profile")}
         </div>
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl text-[#17243B] dark:text-[#F5F7FF]">
           {t("profile.title", "Citizen Profile & Settings")}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-[#475872] dark:text-[#C0CADB]">
           {t("profile.subtitle", "Manage your contact information, language preference, and track all your civic contributions.")}
         </p>
       </div>
@@ -114,13 +135,21 @@ export default function Profile() {
         {/* Left Column: Profile Card + Edit Details (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
           {/* User Card */}
-          <div className="rounded-3xl border border-white/10 bg-[#10182A]/80 backdrop-blur-xl shadow-2xl overflow-hidden">
+          <div className="cf-glass rounded-2xl border border-[#1E3255]/15 dark:border-white/14 bg-white/90 dark:bg-[#151F36]/85 backdrop-blur-xl shadow-xl overflow-hidden">
             {/* Header banner */}
-            <div className="relative isolate overflow-hidden bg-gradient-to-r from-blue-600 via-cyan-600 to-purple-600 px-6 py-6 text-white">
+            <div className="relative isolate overflow-hidden bg-gradient-to-r from-[#245FCC] via-[#087FAD] to-[#704CC0] px-6 py-6 text-white">
               <div className="flex items-center gap-4">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 text-2xl font-black text-white backdrop-blur border border-white/30">
-                  {user.name.charAt(0).toUpperCase()}
-                </span>
+                <label className="relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-white/20 text-2xl font-black text-white backdrop-blur border border-white/30 group" title="Upload profile picture">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+                  ) : (
+                    user.name.charAt(0).toUpperCase()
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition group-hover:opacity-100">
+                    <Camera className="h-5 w-5 text-white" />
+                  </span>
+                  <input type="file" accept="image/*" onChange={handleAvatarUpload} disabled={avatarBusy} className="hidden" />
+                </label>
                 <div className="min-w-0">
                   <p className="truncate text-xl font-black">{user.name}</p>
                   <p className="truncate text-xs text-blue-100">{user.email}</p>
@@ -137,21 +166,21 @@ export default function Profile() {
             </div>
 
             {/* Contribution Points & Badges */}
-            <div className="border-b border-white/10 p-5 bg-slate-900/40">
+            <div className="border-b border-[#1E3255]/12 dark:border-white/10 p-5 bg-[#EAF0F9]/70 dark:bg-[#10182D]/60">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("profile.civicPoints", "Civic Fix Points")}</p>
-                  <p className="text-2xl font-black text-cyan-400">{userStats.points} PTS</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#697B94] dark:text-[#91A0B9]">{t("profile.civicPoints", "Civic Fix Points")}</p>
+                  <p className="text-2xl font-bold text-[#087FAD] dark:text-[#36D9F5]">{userStats.points} PTS</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("dashboard.myReports", "Reports Filed")}</p>
-                  <p className="text-xl font-black text-slate-200">{myIssues?.length || 0}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#697B94] dark:text-[#91A0B9]">{t("dashboard.myReports", "Reports Filed")}</p>
+                  <p className="text-xl font-bold text-[#17243B] dark:text-[#F5F7FF]">{myIssues?.length || 0}</p>
                 </div>
               </div>
 
               {/* Earned Badges */}
               <div className="mt-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">{t("profile.badgesEarned", "Earned Badges")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#697B94] dark:text-[#91A0B9] mb-2">{t("profile.badgesEarned", "Earned Badges")}</p>
                 <div className="flex flex-wrap gap-2">
                   {userStats.badges.map((b) => {
                     const BadgeIcon = b.icon || Trophy;
@@ -159,44 +188,41 @@ export default function Profile() {
                       <span
                         key={b.id}
                         title={b.desc}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-200"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E3255]/15 dark:border-white/12 bg-white dark:bg-[#151F36] px-2.5 py-1 text-xs font-semibold text-[#17243B] dark:text-[#F5F7FF]"
                       >
-                        <BadgeIcon className="h-3.5 w-3.5 text-cyan-400" />
+                        <BadgeIcon className="h-3.5 w-3.5 text-[#245FCC] dark:text-[#36D9F5]" />
                         <span>{b.name}</span>
                       </span>
                     );
                   })}
                   {userStats.badges.length === 0 && (
-                    <span className="text-xs text-slate-500 italic">Report issues to unlock achievement badges!</span>
+                    <span className="text-xs text-[#697B94] dark:text-[#91A0B9]">Report issues to unlock achievement badges!</span>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Language Preference Section */}
-            <div className="border-b border-white/10 p-5 bg-slate-900/25">
-              <p className="text-xs font-bold text-slate-200 mb-1 flex items-center gap-2">
+            <div className="border-b border-[#1E3255]/12 dark:border-white/10 p-5">
+              <p className="text-xs font-bold text-[#17243B] dark:text-[#F5F7FF] mb-1 flex items-center gap-2">
                 <span>{t("profile.preferredLanguage", "Interface Language Preference")}</span>
               </p>
-              <p className="text-[11px] text-slate-400 mb-3">
+              <p className="text-xs text-[#475872] dark:text-[#C0CADB] mb-3">
                 {t("profile.languageHelp", "Select your primary language for the CivicFix portal, dashboards, and AI assistant.")}
               </p>
               <LanguageSelector variant="settings" />
             </div>
 
             {/* CivicFix Mobile App (PWA) Section */}
-            <div className="border-b border-white/10 p-5 bg-slate-900/40">
+            <div className="border-b border-[#1E3255]/12 dark:border-white/10 p-5 bg-[#EAF0F9]/50 dark:bg-[#10182D]/40">
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
-                  <Smartphone className="h-4 w-4 text-cyan-400" />
-                  <span className="text-xs font-bold text-slate-200">CivicFix Mobile App</span>
+                  <Smartphone className="h-4 w-4 text-[#245FCC] dark:text-[#36D9F5]" />
+                  <span className="text-xs font-bold text-[#17243B] dark:text-[#F5F7FF]">CivicFix Mobile App</span>
                 </div>
-                <span className="rounded-full bg-cyan-500/15 border border-cyan-400/30 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
-                  Android · OPPO F11 Pro
-                </span>
               </div>
-              <p className="text-[11px] text-slate-400 mb-3">
-                Install CivicFix directly on your device home screen for a fullscreen native experience, offline safety, and fast camera uploads.
+              <p className="text-xs text-[#475872] dark:text-[#C0CADB] mb-3">
+                Install CivicFix directly on your device home screen for fast access and offline safety.
               </p>
 
               {isInstalled ? (
@@ -240,24 +266,24 @@ export default function Profile() {
 
               <form onSubmit={submit} className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pname">
+                  <label className="mb-1 block text-xs font-semibold text-[#475872] dark:text-[#C0CADB]" htmlFor="pname">
                     {t("auth.name", "Full Name")}
                   </label>
                   <input
                     id="pname"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-[#1E3255]/15 dark:border-white/14 bg-[#EAF0F9] dark:bg-[#10182D] px-3.5 py-2.5 text-xs text-[#17243B] dark:text-[#F5F7FF] outline-none focus:border-[#245FCC] dark:focus:border-[#5B8EFF]"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pphone">
+                  <label className="mb-1 block text-xs font-semibold text-[#475872] dark:text-[#C0CADB]" htmlFor="pphone">
                     {t("auth.phone", "Phone Number")}
                   </label>
                   <input
                     id="pphone"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-[#1E3255]/15 dark:border-white/14 bg-[#EAF0F9] dark:bg-[#10182D] px-3.5 py-2.5 text-xs text-[#17243B] dark:text-[#F5F7FF] outline-none focus:border-[#245FCC] dark:focus:border-[#5B8EFF]"
                     placeholder="+91 98xxxxxx"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -265,18 +291,18 @@ export default function Profile() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300" htmlFor="pward">
+                  <label className="mb-1 block text-xs font-semibold text-[#475872] dark:text-[#C0CADB]" htmlFor="pward">
                     {t("auth.ward", "Ward Association")}
                   </label>
                   <select
                     id="pward"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-3.5 py-2.5 text-xs text-slate-200 outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-[#1E3255]/15 dark:border-white/14 bg-[#EAF0F9] dark:bg-[#10182D] px-3.5 py-2.5 text-xs text-[#17243B] dark:text-[#F5F7FF] outline-none focus:border-[#245FCC] dark:focus:border-[#5B8EFF]"
                     value={form.ward}
                     onChange={(e) => setForm({ ...form, ward: e.target.value })}
                   >
-                    <option value="" className="bg-[#10182A]">{t("auth.selectWard", "Select your local municipal ward")}</option>
+                    <option value="">{t("auth.selectWard", "Select your local municipal ward")}</option>
                     {WARDS.map((w) => (
-                      <option key={w} value={w} className="bg-[#10182A]">
+                      <option key={w} value={w}>
                         {w}
                       </option>
                     ))}
@@ -286,7 +312,7 @@ export default function Profile() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-500/20 transition hover:opacity-95 disabled:opacity-50"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#245FCC] to-[#087FAD] dark:from-[#5B8EFF] dark:to-[#36D9F5] py-2.5 text-xs font-bold text-white dark:text-[#080D1C] shadow-md transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
                   {busy ? t("common.saving", "Saving Changes…") : t("profile.saveBtn", "Save Profile Settings")}
                 </button>
@@ -315,31 +341,31 @@ export default function Profile() {
 
         {/* Right Column: My Reported Issues (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-3xl border border-white/10 bg-[#10182A]/80 p-6 backdrop-blur-xl shadow-2xl">
+          <div className="cf-glass rounded-2xl border border-[#1E3255]/15 dark:border-white/14 bg-white/90 dark:bg-[#151F36]/85 p-6 backdrop-blur-xl shadow-xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-white">{t("profile.myComplaints", "My Reported Issues")}</h2>
-                <p className="text-xs text-slate-400">{t("profile.subtitle", "Track real-time progress and verification of your submissions")}</p>
+                <h2 className="text-base font-bold text-[#17243B] dark:text-[#F5F7FF]">{t("profile.myComplaints", "My Reported Issues")}</h2>
+                <p className="text-xs text-[#475872] dark:text-[#C0CADB]">{t("profile.subtitle", "Track real-time progress and verification of your submissions")}</p>
               </div>
-              <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-400 border border-blue-500/20">
+              <span className="rounded-full bg-[#5B8EFF]/15 px-3 py-1 text-xs font-bold text-[#245FCC] dark:text-[#5B8EFF] border border-[#245FCC]/25 dark:border-[#5B8EFF]/30">
                 {myIssues?.length ?? 0} {t("common.results", "Report(s)")}
               </span>
             </div>
 
             <div className="mt-5 space-y-3">
               {!myIssues && (
-                <div className="py-8 text-center text-xs text-slate-400">{t("common.loading", "Loading your reported issues…")}</div>
+                <div className="py-8 text-center text-xs text-[#697B94] dark:text-[#91A0B9]">{t("common.loading", "Loading your reported issues…")}</div>
               )}
 
               {myIssues?.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
-                  <FileText className="h-10 w-10 text-slate-500 mx-auto" />
-                  <p className="mt-2 text-sm font-semibold text-slate-300">
+                <div className="rounded-2xl border border-dashed border-[#1E3255]/20 dark:border-white/15 p-8 text-center">
+                  <FileText className="h-10 w-10 text-[#697B94] dark:text-[#91A0B9] mx-auto" />
+                  <p className="mt-2 text-sm font-semibold text-[#17243B] dark:text-[#F5F7FF]">
                     {t("dashboard.noMyReports", "You haven't reported any civic issues yet.")}
                   </p>
                   <Link
                     to="/report"
-                    className="cf-button mt-4 inline-block text-xs"
+                    className="mt-4 inline-flex rounded-xl bg-[#245FCC] dark:bg-[#5B8EFF] px-4 py-2 text-xs font-semibold text-white dark:text-[#080D1C]"
                   >
                     {t("nav.reportIssue", "Report an Issue Now")}
                   </Link>
@@ -352,22 +378,22 @@ export default function Profile() {
                 return (
                   <div
                     key={issue.id}
-                    className="rounded-2xl border border-white/5 bg-slate-900/50 p-4 transition hover:border-white/20"
+                    className="rounded-2xl border border-[#1E3255]/12 dark:border-white/12 bg-[#EAF0F9]/75 dark:bg-[#10182D]/80 p-4 transition hover:border-[#245FCC]/40 dark:hover:border-[#36D9F5]/40"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-blue-400">#{issue.id}</span>
+                          <span className="font-mono text-xs font-bold text-[#245FCC] dark:text-[#5B8EFF]">#{issue.id}</span>
                           <CategoryChip category={issue.category} small />
                           <PriorityBadge priority={issue.priority} />
                         </div>
-                        <h3 className="mt-2 text-sm font-bold text-white">
-                          <Link to={`/issues/${issue.id}`} className="hover:text-cyan-400 hover:underline">
+                        <h3 className="mt-2 text-sm font-bold text-[#17243B] dark:text-[#F5F7FF]">
+                          <Link to={`/issues/${issue.id}`} className="hover:text-[#245FCC] dark:hover:text-[#36D9F5] hover:underline">
                             {issue.title}
                           </Link>
                         </h3>
-                        <p className="mt-1 text-xs text-slate-400 flex items-center gap-1">
-                          <MapPin className="h-3 w-3 text-cyan-400 shrink-0" />
+                        <p className="mt-1 text-xs text-[#475872] dark:text-[#C0CADB] flex items-center gap-1">
+                          <MapPin className="h-3 w-3 text-[#087FAD] dark:text-[#36D9F5] shrink-0" />
                           <span>{issue.location} {issue.ward ? `· ${issue.ward}` : ""}</span>
                         </p>
                       </div>
@@ -396,22 +422,22 @@ export default function Profile() {
                     )}
 
                     {/* Status history dropdown / timeline */}
-                    <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2.5 text-xs text-slate-400">
+                    <div className="mt-3 flex items-center justify-between border-t border-[#1E3255]/12 dark:border-white/10 pt-2.5 text-xs text-[#475872] dark:text-[#C0CADB]">
                       <span className="inline-flex items-center gap-1.5">
                         <span>Reported {timeAgo(issue.createdAt)}</span>
                         <span>·</span>
-                        <ThumbsUp className="h-3 w-3 text-amber-400" />
+                        <ThumbsUp className="h-3 w-3 text-[#945900] dark:text-[#FFC46B]" />
                         <span>{issue.upvotes} Upvotes</span>
                       </span>
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={() => setExpandedIssue(isExpanded ? null : issue.id)}
-                          className="font-semibold text-cyan-400 hover:text-cyan-300"
+                          className="font-semibold text-[#087FAD] dark:text-[#36D9F5] hover:underline cursor-pointer"
                         >
                           {isExpanded ? "Hide Audit History ▲" : "Audit History ▼"}
                         </button>
-                        <Link to={`/issues/${issue.id}`} className="font-semibold text-blue-400 hover:text-blue-300">
+                        <Link to={`/issues/${issue.id}`} className="font-semibold text-[#245FCC] dark:text-[#5B8EFF] hover:underline">
                           Full View →
                         </Link>
                       </div>
@@ -419,16 +445,16 @@ export default function Profile() {
 
                     {/* Collapsible History Timeline */}
                     {isExpanded && issue.statusHistory?.length > 0 && (
-                      <div className="mt-3 rounded-xl border border-white/5 bg-slate-950/60 p-3 text-xs space-y-2">
-                        <p className="font-bold text-slate-300">Issue Lifecycle Audit Log:</p>
+                      <div className="mt-3 rounded-xl border border-[#1E3255]/12 dark:border-white/10 bg-white dark:bg-[#080D1C]/70 p-3 text-xs space-y-2">
+                        <p className="font-bold text-[#17243B] dark:text-[#F5F7FF]">Issue Lifecycle Audit Log:</p>
                         {issue.statusHistory.map((h) => (
-                          <div key={h.id} className="flex items-start gap-2 text-[11px] text-slate-400">
-                            <span className="font-bold text-cyan-400">•</span>
+                          <div key={h.id} className="flex items-start gap-2 text-xs text-[#475872] dark:text-[#C0CADB]">
+                            <span className="font-bold text-[#245FCC] dark:text-[#36D9F5]">•</span>
                             <div>
                               <span>
-                                <b className="text-slate-200">{h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}</b> on {fmtDate(h.createdAt)}
+                                <b className="text-[#17243B] dark:text-[#F5F7FF]">{h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}</b> on {fmtDate(h.createdAt)}
                               </span>
-                              {h.note && <p className="text-slate-400 italic mt-0.5">"{h.note}"</p>}
+                              {h.note && <p className="text-[#697B94] dark:text-[#91A0B9] italic mt-0.5">&quot;{h.note}&quot;</p>}
                             </div>
                           </div>
                         ))}

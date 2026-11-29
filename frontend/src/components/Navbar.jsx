@@ -266,8 +266,11 @@ export default function Navbar() {
     navigate("/");
   };
 
-  const ctaCls =
-    "inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700 hover:shadow-blue-500/30";
+  const ctaCls = isAdmin
+    ? "inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4A843] to-[#F2D28A] px-3.5 py-2 text-xs font-extrabold text-[#0B1120] shadow-md shadow-amber-500/20 transition hover:brightness-105"
+    : isEngineer
+    ? "inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#22D3EE] px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:brightness-110"
+    : "inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#245FCC] to-[#087FAD] dark:from-[#5B8EFF] dark:to-[#36D9F5] px-3.5 py-2 text-xs font-bold text-white dark:text-[#080D1C] shadow-sm transition hover:brightness-110";
 
   const handleAnchorClick = (e, anchorId) => {
     setOpen(false);
@@ -436,10 +439,11 @@ export default function Navbar() {
         <Link to="/" className="group flex items-center gap-2.5">
           <Logo className="h-8 w-8 drop-shadow-[0_2px_8px_rgba(34,211,238,0.4)] transition-transform duration-300 group-hover:scale-105" />
           <div className="flex flex-col">
-            <span className="text-base font-extrabold tracking-tight text-white leading-none">
-              Civic<span className="cf-gradient-text">Fix</span> <span className="text-xs font-semibold uppercase text-cyan-400">AI</span>
+            <span className="text-base font-extrabold tracking-tight text-[#17243B] dark:text-[#F5F7FF] leading-none">
+              Civic<span className="text-[#245FCC] dark:text-[#5B8EFF]">Fix</span>{" "}
+              <span className="text-xs font-semibold uppercase text-[#087FAD] dark:text-[#36D9F5]">AI</span>
             </span>
-            <span className="text-[10px] font-medium text-slate-400 tracking-wider">
+            <span className="text-[11px] font-medium text-[#475872] dark:text-[#C0CADB] tracking-wide">
               Smart Civic Works
             </span>
           </div>
@@ -478,12 +482,16 @@ export default function Navbar() {
               )}
               <Link
                 to="/profile"
-                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition"
+                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[#17243B] hover:bg-[#EAF0F9] dark:text-[#F5F7FF] dark:hover:bg-[#151F36] transition"
                 onClick={() => setOpen(false)}
                 title={t("nav.profile", "Profile & Settings")}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white shadow-xs">
-                  {(user.name || "U").charAt(0).toUpperCase()}
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg bg-[#245FCC] dark:bg-[#5B8EFF] text-xs font-bold text-white dark:text-[#080D1C] shadow-xs">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+                  ) : (
+                    (user.name || "U").charAt(0).toUpperCase()
+                  )}
                 </span>
                 <span className="hidden text-xs font-semibold sm:inline max-w-[100px] truncate">
                   {(user.name || "User").split(" ")[0]}

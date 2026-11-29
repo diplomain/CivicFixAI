@@ -1,0 +1,17 @@
+{
+  "name": "civicfix",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "prisma:generate": "npx --prefix backend prisma generate --schema=backend/prisma/schema.prisma",
+    "prisma:deploy": "npx --prefix backend prisma migrate deploy --schema=backend/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
+  }
+}

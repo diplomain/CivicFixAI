@@ -30,9 +30,9 @@ function buildWhere(query, user) {
 
   if (query.q) {
     where.OR = [
-      { title: { contains: query.q } },
-      { description: { contains: query.q } },
-      { location: { contains: query.q } },
+      { title: { contains: query.q, mode: "insensitive" } },
+      { description: { contains: query.q, mode: "insensitive" } },
+      { location: { contains: query.q, mode: "insensitive" } },
     ];
   }
 

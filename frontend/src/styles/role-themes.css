@@ -1,0 +1,245 @@
+/* ==========================================================================
+   CIVICFIX ROLE-BASED GLASSMORPHISM DESIGN SYSTEM
+   1. ADMIN    -> Royal Navy + Gold  (#0B1120, #111C35, #D4A843, #1C2942, #F8FAFC, #F2D28A)
+   2. USER     -> Emerald + Teal     (#F4FAF8, #064E3B, #059669, #FFFFFF, #12372A, #14B8A6)
+   3. ENGINEER -> Indigo + Cyan      (#101322, #191C3A, #6366F1, #222641, #F1F5F9, #22D3EE)
+   ========================================================================== */
+
+/* Shared 3D glass card micro-interaction (respects reduced motion) */
+.cf-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease;
+}
+.cf-card-3d:hover {
+  transform: perspective(1000px) translateY(-4px) rotateX(1deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-card-3d:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   1. ADMIN — ROYAL NAVY + GOLD
+   ========================================================================== */
+html[data-role="ADMIN"] {
+  --cf-bg: #0B1120;
+  --cf-sidebar: #111C35;
+  --cf-primary: #D4A843;
+  --cf-card: #1C2942;
+  --cf-text: #F8FAFC;
+  --cf-accent: #F2D28A;
+  --glass-bg: rgba(28, 41, 66, 0.78);
+  --glass-border: rgba(212, 168, 67, 0.28);
+  --glass-highlight: rgba(242, 210, 138, 0.18);
+  --text-primary: #F8FAFC;
+  --text-secondary: #E2E8F0;
+  --text-muted: #94A3B8;
+  background: #0B1120;
+}
+
+html[data-role="ADMIN"] body {
+  color: #F8FAFC !important;
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(212, 168, 67, 0.14), transparent 42%),
+    radial-gradient(ellipse at 88% 18%, rgba(242, 210, 138, 0.10), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(30, 58, 138, 0.26), transparent 48%),
+    linear-gradient(145deg, #0B1120, #111C35 55%, #090F1D) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-role="ADMIN"] .cf-role-shell {
+  background: transparent;
+  color: #F8FAFC;
+}
+
+html[data-role="ADMIN"] .cf-role-sidebar {
+  background: rgba(17, 28, 53, 0.92) !important;
+  border-color: rgba(212, 168, 67, 0.25) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(242, 210, 138, 0.14);
+}
+
+html[data-role="ADMIN"] nav.navbar-frost,
+html[data-role="ADMIN"] header .navbar-frost {
+  background: rgba(17, 28, 53, 0.88) !important;
+  border-bottom: 1px solid rgba(212, 168, 67, 0.25) !important;
+}
+
+html[data-role="ADMIN"] .cf-glass,
+html[data-role="ADMIN"] .glass-card,
+html[data-role="ADMIN"] .glass-panel,
+html[data-role="ADMIN"] .card {
+  background: rgba(28, 41, 66, 0.78) !important;
+  border-color: rgba(212, 168, 67, 0.24) !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 210, 138, 0.14);
+}
+
+html[data-role="ADMIN"] .cf-glass:hover,
+html[data-role="ADMIN"] .glass-card:hover {
+  border-color: rgba(242, 210, 138, 0.48) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 168, 67, 0.16);
+}
+
+html[data-role="ADMIN"] .cf-button,
+html[data-role="ADMIN"] button.btn-primary,
+html[data-role="ADMIN"] .glass-primary {
+  background: linear-gradient(125deg, #D4A843, #E6BE62 55%, #F2D28A) !important;
+  color: #0B1120 !important;
+  border: 1px solid rgba(242, 210, 138, 0.7) !important;
+  box-shadow: 0 10px 26px rgba(212, 168, 67, 0.28) !important;
+  font-weight: 800 !important;
+}
+
+html[data-role="ADMIN"] .cf-button:hover,
+html[data-role="ADMIN"] button.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px rgba(242, 210, 138, 0.35) !important;
+}
+
+html[data-role="ADMIN"] .grad-text,
+html[data-role="ADMIN"] .cf-gradient-text {
+  background: linear-gradient(100deg, #D4A843, #F2D28A, #FDE68A);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-role="ADMIN"] .cf-orb-blue { background: #1E3A8A; opacity: 0.35; }
+html[data-role="ADMIN"] .cf-orb-cyan { background: #D4A843; opacity: 0.18; }
+html[data-role="ADMIN"] .cf-orb-purple { background: #1C2942; opacity: 0.45; }
+
+html[data-role="ADMIN"] input:not([type="checkbox"]):not([type="radio"]):focus,
+html[data-role="ADMIN"] textarea:focus,
+html[data-role="ADMIN"] select:focus {
+  border-color: #D4A843 !important;
+  box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.2) !important;
+}
+
+/* ==========================================================================
+   2. CITIZEN (USER) — Managed by citizen-portal.css (Aurora Light & Dark Tokens)
+   ========================================================================== */
+html[data-role="USER"] .cf-orb-blue { background: #5B8EFF; opacity: 0.14; }
+html[data-role="USER"] .cf-orb-cyan { background: #36D9F5; opacity: 0.12; }
+html[data-role="USER"] .cf-orb-purple { background: #A58BFF; opacity: 0.10; }
+
+/* ==========================================================================
+   3. ENGINEER — INDIGO + CYAN
+   ========================================================================== */
+html[data-role="ENGINEER"] {
+  --cf-bg: #101322;
+  --cf-sidebar: #191C3A;
+  --cf-primary: #6366F1;
+  --cf-card: #222641;
+  --cf-text: #F1F5F9;
+  --cf-accent: #22D3EE;
+  --glass-bg: rgba(34, 38, 65, 0.8);
+  --glass-border: rgba(99, 102, 241, 0.28);
+  --glass-highlight: rgba(34, 211, 238, 0.18);
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  background: #101322;
+}
+
+html[data-role="ENGINEER"] body {
+  color: #F1F5F9 !important;
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(99, 102, 241, 0.24), transparent 44%),
+    radial-gradient(ellipse at 88% 18%, rgba(34, 211, 238, 0.16), transparent 42%),
+    radial-gradient(ellipse at 50% 100%, rgba(25, 28, 58, 0.45), transparent 48%),
+    linear-gradient(145deg, #101322, #191C3A 55%, #0D101E) !important;
+  background-attachment: fixed !important;
+}
+
+html[data-role="ENGINEER"] .cf-role-shell {
+  background: transparent;
+  color: #F1F5F9;
+}
+
+html[data-role="ENGINEER"] .cf-role-sidebar {
+  background: rgba(25, 28, 58, 0.92) !important;
+  border-color: rgba(34, 211, 238, 0.24) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(34, 211, 238, 0.15);
+}
+
+html[data-role="ENGINEER"] nav.navbar-frost,
+html[data-role="ENGINEER"] header .navbar-frost {
+  background: rgba(25, 28, 58, 0.88) !important;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.28) !important;
+}
+
+html[data-role="ENGINEER"] .cf-glass,
+html[data-role="ENGINEER"] .glass-card,
+html[data-role="ENGINEER"] .glass-panel,
+html[data-role="ENGINEER"] .card {
+  background: rgba(34, 38, 65, 0.8) !important;
+  border-color: rgba(99, 102, 241, 0.26) !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(34, 211, 238, 0.14);
+}
+
+html[data-role="ENGINEER"] .cf-glass:hover,
+html[data-role="ENGINEER"] .glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.5) !important;
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 0 26px rgba(34, 211, 238, 0.16);
+}
+
+html[data-role="ENGINEER"] .cf-button,
+html[data-role="ENGINEER"] button.btn-primary,
+html[data-role="ENGINEER"] .glass-primary {
+  background: linear-gradient(125deg, #6366F1, #38BDF8 60%, #22D3EE) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(34, 211, 238, 0.5) !important;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.32) !important;
+}
+
+html[data-role="ENGINEER"] .grad-text,
+html[data-role="ENGINEER"] .cf-gradient-text {
+  background: linear-gradient(100deg, #818CF8, #22D3EE, #38BDF8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-role="ENGINEER"] .cf-orb-blue { background: #6366F1; opacity: 0.30; }
+html[data-role="ENGINEER"] .cf-orb-cyan { background: #22D3EE; opacity: 0.24; }
+html[data-role="ENGINEER"] .cf-orb-purple { background: #4F46E5; opacity: 0.28; }
+
+/* ==========================================================================
+   4. PUBLIC LANDING & AUTH — FUTURISTIC SMART CITY GLASSMORPHISM
+   ========================================================================== */
+html:not([data-role]) {
+  --cf-bg: #050817;
+  --cf-bg-secondary: #0A1226;
+  --cf-primary: #247BFF;
+  --cf-cyan: #00D9FF;
+  --cf-purple: #9874FF;
+  --cf-success: #00D69A;
+  --cf-warning: #FFB648;
+  --cf-danger: #FF5572;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --text-primary: #F5F8FF;
+  --text-secondary: #AAB8D0;
+  background: #050817;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html:not([data-role]) body {
+  color: #F5F8FF !important;
+  background:
+    radial-gradient(ellipse at 15% 12%, rgba(36, 123, 255, 0.22), transparent 45%),
+    radial-gradient(ellipse at 85% 18%, rgba(0, 217, 255, 0.14), transparent 42%),
+    radial-gradient(ellipse at 50% 96%, rgba(152, 116, 255, 0.18), transparent 48%),
+    linear-gradient(145deg, #050817, #0A1226 55%, #050817) !important;
+  background-attachment: fixed !important;
+}
+
+html:not([data-role]) .cf-gradient-text {
+  background: linear-gradient(100deg, #247BFF, #00D9FF 55%, #9874FF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

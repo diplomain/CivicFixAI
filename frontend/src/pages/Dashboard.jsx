@@ -1,1217 +1,1219 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import StatCard from "../components/StatCard.jsx";
+import CitizenSidebar from "../components/CitizenSidebar.jsx";
+import CitizenCityBackdrop from "../components/three/CitizenCityBackdrop.jsx";
 import FilterBar from "../components/FilterBar.jsx";
-import { StatusBadge, PriorityBadge, CategoryChip } from "../components/Badges.jsx";
+import { StatusBadge, CategoryChip } from "../components/Badges.jsx";
 import Confetti from "../components/Confetti.jsx";
+import CountUp from "../components/CountUp.jsx";
+import CitizenAdSection from "../components/CitizenAdCard.jsx";
+import Logo from "../components/Logo.jsx";
+import { apiError, fmtDate, issuePhoto, timeAgo } from "../utils.js";
 import {
-  ClipboardList,
-  MapPinned,
-  Activity,
-  ChartNoAxesCombined,
-  Trophy,
+  AlertCircle,
+  ArrowRight,
+  Award,
+  Bell,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Download,
+  FileText,
+  MapPin,
+  Moon,
   PlusCircle,
   ShieldCheck,
-  HardHat,
-  Award,
-  Search,
-  Sprout,
-  Sparkles,
-  Building2,
-  Clock,
+  Sun,
   ThumbsUp,
-  CheckCircle2,
-  Check,
-  X,
-  Lock,
-  Megaphone,
-  MapPin,
-  AlertCircle,
-  FileText,
-  UserCheck,
+  Trophy,
+  UserCircle,
+  Users,
   Wrench,
+  X,
 } from "lucide-react";
-import {
-  CATEGORY_LABELS,
-  CATEGORY_EMOJI,
-  STATUS_META,
-  fmtDate,
-  timeAgo,
-  apiError,
-  issuePhoto,
-} from "../utils.js";
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  Legend,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from "recharts";
-
-const PALETTE = ["#3B82F6", "#06B6D4", "#8B5CF6", "#10B981", "#F59E0B", "#F43F5E", "#6366F1", "#14B8A6"];
-
-const DEPT_TO_CAT = {
-  PWD: "ROAD",
-  Lighting: "STREET_LIGHT",
-  BWSSB: "WATER",
-  Sanitation: "SANITATION",
-  BESCOM: "ELECTRICITY",
-  Parks: "PARK",
-  Gas: "GAS",
-  Admin: "OTHER",
-};
-
-const emptyFilters = { category: "", status: "", ward: "", from: "", to: "" };
 
 const TIMELINE_STEPS = [
   { key: "PENDING_APPROVAL", label: "Reported" },
-  { key: "OPEN", label: "Approved" },
+  { key: "OPEN", label: "Verified" },
   { key: "ASSIGNED", label: "Assigned" },
   { key: "IN_PROGRESS", label: "In Progress" },
   { key: "RESOLVED", label: "Resolved" },
-  { key: "CLOSED", label: "Verified" },
+  { key: "CLOSED", label: "Citizen Verified" },
 ];
 
-function getTimelineIndex(status) {
-  if (status === "REJECTED") return -1;
-  const map = {
-    PENDING_APPROVAL: 0,
-    OPEN: 1,
-    ASSIGNED: 2,
-    IN_PROGRESS: 3,
-    RESOLVED: 4,
-    CLOSED: 5,
-  };
-  return map[status] ?? 0;
+/* Contrast-audited Light + Dark semantic status pills */
+const CITIZEN_STATUS_STYLE = {
+  PENDING_APPROVAL: {
+    label: "Pending",
+    cls: "bg-[#FFC46B]/18 text-[#945900] dark:text-[#FFC46B] border-[#945900]/30 dark:border-[#FFC46B]/40",
+  },
+  OPEN: {
+    label: "Reported",
+    cls: "bg-[#5B8EFF]/16 text-[#245FCC] dark:text-[#5B8EFF] border-[#245FCC]/30 dark:border-[#5B8EFF]/40",
+  },
+  ASSIGNED: {
+    label: "Assigned",
+    cls: "bg-[#A58BFF]/16 text-[#704CC0] dark:text-[#A58BFF] border-[#704CC0]/30 dark:border-[#A58BFF]/40",
+  },
+  IN_PROGRESS: {
+    label: "In Progress",
+    cls: "bg-[#36D9F5]/16 text-[#087FAD] dark:text-[#36D9F5] border-[#087FAD]/30 dark:border-[#36D9F5]/40",
+  },
+  RESOLVED: {
+    label: "Resolved",
+    cls: "bg-[#39D6A0]/16 text-[#087F5B] dark:text-[#39D6A0] border-[#087F5B]/30 dark:border-[#39D6A0]/40",
+  },
+  CLOSED: {
+    label: "Citizen Verified",
+    cls: "bg-[#39D6A0]/16 text-[#087F5B] dark:text-[#39D6A0] border-[#087F5B]/30 dark:border-[#39D6A0]/40",
+  },
+  REJECTED: {
+    label: "Rejected",
+    cls: "bg-[#FF7185]/16 text-[#C12F48] dark:text-[#FF7185] border-[#C12F48]/30 dark:border-[#FF7185]/40",
+  },
+};
+
+function ComplaintTimeline({ status }) {
+  if (status === "REJECTED") {
+    return (
+      <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#C12F48]/30 dark:border-[#FF7185]/35 bg-[#FF7185]/10 px-3.5 py-2.5 text-xs font-medium text-[#C12F48] dark:text-[#FF7185]">
+        <AlertCircle className="h-4 w-4 shrink-0" />
+        <span>This complaint was rejected during review. View details for moderator notes.</span>
+      </div>
+    );
+  }
+
+  const activeIdx = Math.max(0, TIMELINE_STEPS.findIndex((s) => s.key === status));
+
+  return (
+    <div className="mt-4 pt-3.5 border-t border-[var(--cp-border)] overflow-x-auto no-scrollbar">
+      <div className="grid grid-cols-6 min-w-[460px] gap-2">
+        {TIMELINE_STEPS.map((step, idx) => {
+          const done = idx < activeIdx;
+          const active = idx === activeIdx;
+          return (
+            <div key={step.key} className="flex flex-col items-center text-center gap-1.5">
+              <div className="flex w-full items-center">
+                <div
+                  className={`h-0.5 flex-1 ${
+                    idx === 0
+                      ? "bg-transparent"
+                      : done || active
+                        ? "bg-[#245FCC] dark:bg-[#36D9F5]"
+                        : "bg-[var(--cp-border)]"
+                  }`}
+                />
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${
+                    active
+                      ? "border-[#245FCC] dark:border-[#36D9F5] bg-[#245FCC] dark:bg-[#36D9F5] text-white dark:text-[#080D1C]"
+                      : done
+                        ? "border-[#087F5B] dark:border-[#39D6A0] bg-[#39D6A0]/18 text-[#087F5B] dark:text-[#39D6A0]"
+                        : "border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] cf-text-muted"
+                  }`}
+                >
+                  {done ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                </span>
+                <div
+                  className={`h-0.5 flex-1 ${
+                    idx === TIMELINE_STEPS.length - 1
+                      ? "bg-transparent"
+                      : done
+                        ? "bg-[#087F5B] dark:bg-[#39D6A0]"
+                        : "bg-[var(--cp-border)]"
+                  }`}
+                />
+              </div>
+              <span
+                className={`text-xs leading-tight ${
+                  active
+                    ? "font-semibold text-[#245FCC] dark:text-[#36D9F5]"
+                    : done
+                      ? "font-medium cf-text-primary"
+                      : "cf-text-muted"
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const { user, isAdmin, isEngineer } = useAuth();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const initialTab = searchParams.get("tab") || "my-reports";
+  const [activeTab, setActiveTab] = useState(
+    initialTab === "nearby" || initialTab === "activity" ? "community" : initialTab
+  );
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [statusQuickFilter, setStatusQuickFilter] = useState("ALL");
+  const [filters, setFilters] = useState({
+    q: "",
+    category: "",
+    status: "",
+    priority: "",
+    ward: "",
+    department: "",
+    from: "",
+    to: "",
+  });
 
-  // Active dashboard tab
-  const [activeTab, setActiveTab] = useState(initialTab); // "my-reports" | "nearby" | "activity" | "analytics" | "leaderboard"
-
-  // Data states
-  const [filters, setFilters] = useState(emptyFilters);
-  const [overview, setOverview] = useState(null);
-  const [categoryData, setCategoryData] = useState([]);
-  const [statusData, setStatusData] = useState([]);
-  const [wardData, setWardData] = useState([]);
-  const [trendData, setTrendData] = useState([]);
-  const [weeklyData, setWeeklyData] = useState([]);
-  const [departmentData, setDepartmentData] = useState([]);
-  const [myIssues, setMyIssues] = useState([]);
-  const [nearbyIssues, setNearbyIssues] = useState([]);
-  const [communityActivity, setCommunityActivity] = useState([]);
-  const [leaderboardData, setLeaderboardData] = useState([]);
-  const [userStats, setUserStats] = useState(null);
-
-  // Interaction states
-  const [selectedIssue, setSelectedIssue] = useState(null);
-  const [mySearch, setMySearch] = useState("");
-  const [myStatusFilter, setMyStatusFilter] = useState("ALL");
-  const [verifyModal, setVerifyModal] = useState({ open: false, issue: null, feedback: "" });
-  const [badgeModalOpen, setBadgeModalOpen] = useState(false);
-  const [toast, setToast] = useState(null);
-  const [showConfetti, setShowConfetti] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [myIssues, setMyIssues] = useState([]);
+  const [communityIssues, setCommunityIssues] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [userStats, setUserStats] = useState(null);
 
-  // Dark mode tracking for chart themes
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [verifyModal, setVerifyModal] = useState(null);
+  const [verifyFeedback, setVerifyFeedback] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [upvotingId, setUpvotingId] = useState(null);
+
   useEffect(() => {
-    const mo = new MutationObserver(() => setIsDark(document.documentElement.classList.contains("dark")));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => mo.disconnect();
+    const paramTab = searchParams.get("tab");
+    if (paramTab) {
+      const normalized = paramTab === "nearby" || paramTab === "activity" ? "community" : paramTab;
+      if (normalized !== activeTab) setActiveTab(normalized);
+    }
+  }, [searchParams, activeTab]);
+
+  // Keep local theme button synced with <html> class changes from Navbar
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
   }, []);
 
-  const showToast = (message, type = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+  const toggleTheme = () => {
+    const nextDark = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", nextDark);
+    setIsDark(nextDark);
+    try {
+      localStorage.setItem("cf-theme", nextDark ? "dark" : "light");
+    } catch {}
   };
 
-  const axisTick = useMemo(() => ({ fill: isDark ? "#94A3B8" : "#64748B", fontSize: 11 }), [isDark]);
-  const tooltipProps = useMemo(
-    () => ({
-      contentStyle: {
-        background: isDark ? "#10182A" : "#FFFFFF",
-        border: isDark ? "1px solid rgba(255,255,255,0.15)" : "1px solid #E2E8F0",
-        borderRadius: 14,
-        fontSize: 12,
-        color: isDark ? "#F8FAFC" : "#0F172A",
-        boxShadow: "0 20px 40px -12px rgba(0,0,0,0.6)",
-        backdropFilter: "blur(12px)",
-      },
-      labelStyle: { color: isDark ? "#94A3B8" : "#475569", fontWeight: 700 },
-      cursor: { fill: isDark ? "rgba(59,130,246,0.08)" : "rgba(15,23,42,0.04)" },
-    }),
-    [isDark]
-  );
-  const legendProps = useMemo(
-    () => ({
-      wrapperStyle: { fontSize: 12, paddingTop: 8 },
-      formatter: (value) => <span style={{ color: isDark ? "#94A3B8" : "#475569" }}>{value}</span>,
-    }),
-    [isDark]
-  );
+  const handleSelectSection = (tab) => {
+    setActiveTab(tab);
+    setSearchParams(tab === "my-reports" ? {} : { tab });
+  };
 
-  // Fetch all core data
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
     setError("");
-
-    const q = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== "")).toString();
-    const suffix = q ? `?${q}` : "";
-
     try {
-      const [o, c, s, w, t, wk, d, lead, mineRes, publicRes] = await Promise.all([
-        api.get(`/stats/overview${suffix}`).catch(() => ({ data: null })),
-        api.get(`/stats/category${suffix}`).catch(() => ({ data: { categories: [] } })),
-        api.get(`/stats/status${suffix}`).catch(() => ({ data: { statuses: [] } })),
-        api.get(`/stats/ward${suffix}`).catch(() => ({ data: { wards: [] } })),
-        api.get(`/stats/trend${suffix}`).catch(() => ({ data: { trend: [] } })),
-        api.get(`/stats/weekly${suffix}`).catch(() => ({ data: { weekly: [] } })),
-        api.get(`/stats/departments${suffix}`).catch(() => ({ data: { departments: [] } })),
-        api.get("/stats/leaderboard").catch(() => ({ data: { leaderboard: [], userStats: null } })),
+      const [mineRes, communityRes, leaderRes, notifRes] = await Promise.all([
         api.get("/issues/mine").catch(() => ({ data: { issues: [] } })),
-        api.get("/issues?limit=30").catch(() => ({ data: { issues: [] } })),
+        api.get("/issues?limit=18").catch(() => ({ data: { issues: [] } })),
+        api.get("/stats/leaderboard").catch(() => ({ data: { leaderboard: [] } })),
+        api.get("/notifications?limit=15").catch(() => ({ data: { notifications: [], unreadCount: 0 } })),
       ]);
 
-      setOverview(o.data);
-      setCategoryData(c.data.categories || []);
-      setStatusData(s.data.statuses || []);
-      setWardData(w.data.wards || []);
-      setTrendData(t.data.trend || []);
-      setWeeklyData(wk.data.weekly || []);
-      setDepartmentData(d.data.departments || []);
-      setLeaderboardData(lead.data.leaderboard || []);
-      setUserStats(lead.data.userStats);
+      const mine = mineRes.data?.issues || (Array.isArray(mineRes.data) ? mineRes.data : []);
+      setMyIssues(mine);
 
-      const myIssuesList = mineRes.data.issues || [];
-      setMyIssues(myIssuesList);
+      const community = communityRes.data?.issues || (Array.isArray(communityRes.data) ? communityRes.data : []);
+      setCommunityIssues(community);
 
-      const publicList = publicRes.data.issues || [];
-      if (user?.ward) {
-        setNearbyIssues(publicList.filter((i) => i.ward === user.ward));
-      } else {
-        setNearbyIssues(publicList.slice(0, 8));
+      const leaders = leaderRes.data?.leaderboard || (Array.isArray(leaderRes.data) ? leaderRes.data : []);
+      if (user?.id) {
+        const meInBoard = leaders.find((l) => l.id === user.id || l.userId === user.id);
+        setUserStats(meInBoard || leaderRes.data?.currentUser || null);
       }
-      setCommunityActivity(publicList.slice(0, 10));
+
+      setNotifications(notifRes.data?.notifications || []);
+      setUnreadCount(Number(notifRes.data?.unreadCount || 0));
     } catch (err) {
-      setError(apiError(err));
+      setError(apiError(err, "Unable to load dashboard data."));
     } finally {
       setLoading(false);
     }
-  }, [filters, user]);
+  }, [user?.id]);
 
   useEffect(() => {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  // Handle Verify Resolution
-  const handleVerify = async (e) => {
-    e.preventDefault();
-    if (!verifyModal.issue) return;
-    setBusy(true);
-    try {
-      await api.patch(`/issues/${verifyModal.issue.id}/verify`, {
-        feedback: verifyModal.feedback,
-      });
-      showToast("Issue resolution verified! Contribution points updated");
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
-      setVerifyModal({ open: false, issue: null, feedback: "" });
-      await loadDashboardData();
-    } catch (err) {
-      showToast(apiError(err), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Upvote an issue directly from dashboard
-  const handleUpvote = async (issueId) => {
-    try {
-      const { data } = await api.post(`/issues/${issueId}/upvote`);
-      setNearbyIssues((prev) =>
-        prev.map((i) => (i.id === issueId ? { ...i, upvotes: data.upvotes } : i))
-      );
-      showToast(data.upvoted ? "Upvoted! Priority boosted." : "Upvote removed");
-    } catch (err) {
-      showToast(apiError(err), "error");
-    }
-  };
-
-  // Filter citizen's reports
-  const filteredMyIssues = useMemo(() => {
-    return myIssues.filter((i) => {
-      const matchSearch =
-        !mySearch ||
-        i.title.toLowerCase().includes(mySearch.toLowerCase()) ||
-        i.location.toLowerCase().includes(mySearch.toLowerCase()) ||
-        String(i.id).includes(mySearch);
-      const matchStatus = myStatusFilter === "ALL" || i.status === myStatusFilter;
-      return matchSearch && matchStatus;
+  const myCounts = useMemo(() => {
+    const counts = {
+      ALL: myIssues.length,
+      PENDING_APPROVAL: 0,
+      OPEN: 0,
+      ASSIGNED: 0,
+      IN_PROGRESS: 0,
+      RESOLVED: 0,
+      CLOSED: 0,
+      REJECTED: 0,
+    };
+    myIssues.forEach((issue) => {
+      if (counts[issue.status] !== undefined) counts[issue.status] += 1;
     });
-  }, [myIssues, mySearch, myStatusFilter]);
+    return counts;
+  }, [myIssues]);
+
+  const openTotal = myCounts.PENDING_APPROVAL + myCounts.OPEN + myCounts.ASSIGNED;
+  const resolvedTotal = myCounts.RESOLVED + myCounts.CLOSED;
+
+  const civicPoints = useMemo(() => {
+    if (typeof userStats?.points === "number") return userStats.points;
+    if (typeof userStats?.score === "number") return userStats.score;
+    return myIssues.length * 10 + resolvedTotal * 25;
+  }, [userStats, myIssues.length, resolvedTotal]);
+
+  const achievements = useMemo(() => {
+    const earned = [];
+    if (myIssues.length >= 1) earned.push("First Report Submitted");
+    if (myIssues.length >= 5) earned.push("Neighborhood Scout (5+ Reports)");
+    if (resolvedTotal >= 1) earned.push("Verified Resolution Contributor");
+    return earned;
+  }, [myIssues.length, resolvedTotal]);
+
+  const filteredComplaints = useMemo(() => {
+    return myIssues.filter((issue) => {
+      const targetStatus = statusQuickFilter !== "ALL" ? statusQuickFilter : filters.status;
+      if (targetStatus && issue.status !== targetStatus) return false;
+      if (filters.category && issue.category !== filters.category) return false;
+      if (filters.priority && issue.priority !== filters.priority) return false;
+      if (filters.ward && issue.ward !== filters.ward) return false;
+      if (filters.q) {
+        const q = filters.q.toLowerCase();
+        const hay = `${issue.title || ""} ${issue.description || ""} ${issue.location || ""} ${issue.ward || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [myIssues, statusQuickFilter, filters]);
+
+  const handleUpvote = async (issueId) => {
+    setUpvotingId(issueId);
+    try {
+      const res = await api.post(`/issues/${issueId}/upvote`);
+      const nextVotes = res.data?.upvotes ?? res.data?.voteCount;
+      const patch = (list) =>
+        list.map((it) =>
+          it.id === issueId
+            ? {
+                ...it,
+                upvotes: typeof nextVotes === "number" ? nextVotes : (it.upvotes || 0) + 1,
+                userVoted: res.data?.upvoted ?? !it.userVoted,
+              }
+            : it
+        );
+      setMyIssues(patch);
+      setCommunityIssues(patch);
+    } catch (err) {
+      setError(apiError(err, "Unable to update vote."));
+    } finally {
+      setUpvotingId(null);
+    }
+  };
+
+  const handleVerifySubmit = async (e) => {
+    e.preventDefault();
+    if (!verifyModal) return;
+    setVerifying(true);
+    setError("");
+    try {
+      const res = await api.patch(`/issues/${verifyModal.id}/verify`, {
+        feedback: verifyFeedback.trim(),
+      });
+      const updated = res.data?.issue || res.data;
+      setMyIssues((prev) =>
+        prev.map((it) => (it.id === verifyModal.id ? { ...it, status: updated?.status || "CLOSED" } : it))
+      );
+      setVerifyModal(null);
+      setVerifyFeedback("");
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    } catch (err) {
+      setError(apiError(err, "Unable to verify resolution."));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await api.post("/notifications/read-all");
+      setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+      setUnreadCount(0);
+    } catch (err) {
+      setError(apiError(err, "Unable to mark notifications read."));
+    }
+  };
+
+  const handleExportCsv = () => {
+    const rows = [
+      ["ID", "Title", "Category", "Status", "Ward", "Created"],
+      ...filteredComplaints.map((i) => [
+        i.id,
+        `"${String(i.title || "").replace(/"/g, '""')}"`,
+        i.category,
+        i.status,
+        `"${String(i.ward || "").replace(/"/g, '""')}"`,
+        i.createdAt,
+      ]),
+    ];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `civicfix-complaints-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const firstName = (user?.name || "Citizen").trim();
+  const initials = firstName
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <div className="relative isolate min-h-screen">
-      {showConfetti && <Confetti />}
+    <div className="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+      {showConfetti && <Confetti count={55} />}
 
-      {/* Toast Alert */}
-      {toast && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-2xl transition-all duration-300 animate-slide-up ${
-            toast.type === "error"
-              ? "bg-rose-950/90 text-rose-200 border border-rose-500/40 shadow-rose-950/50"
-              : "bg-blue-950/90 text-blue-100 border border-blue-500/40 shadow-blue-950/50"
-          }`}
-        >
-          {toast.type === "error" ? (
-            <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
-
-      {/* Civic background accent lighting */}
-      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
-        <div className="absolute top-80 right-10 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="absolute bottom-40 left-10 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl" />
-      </div>
-
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* ========================================================
-            1. MODERN WELCOME SECTION & CITIZEN CONTRIBUTION STRIP
-            ======================================================== */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900/90 via-[#10182A]/95 to-[#080D1A]/90 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            {/* Left: User Welcome */}
-            <div className="flex items-start gap-4">
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-500 text-2xl font-black text-white shadow-lg shadow-blue-500/30">
-                {user?.name?.charAt(0)?.toUpperCase() || "C"}
-                <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white ring-2 ring-[#080D1A]">
-                  <Check className="h-3 w-3 text-white" />
-                </span>
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-black text-white sm:text-3xl">
-                    {t("common.welcome", "Welcome back")}, <span className="grad-text">{user?.name || "Citizen"}</span>
-                  </h1>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-0.5 text-xs font-bold text-blue-400">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
-                    {t("dashboard.liveSync", "Live Sync")}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs text-slate-400 sm:text-sm">
-                  {user?.ward ? `Assigned to ${user.ward}` : "Bengaluru Metropolitan Civic Network"} · {t("dashboard.portalName", "Citizen Grievance Portal")}
-                </p>
-
-                {/* Gamification Points & Badges preview */}
-                <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                  <button
-                    onClick={() => setBadgeModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300 transition-all hover:bg-amber-500/20 cursor-pointer"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    <span>{userStats?.points || 0} {t("profile.civicPoints", "Civic Points")}</span>
-                    <span className="text-amber-400/60">·</span>
-                    <span className="underline">Rank #{userStats?.rank || "-"}</span>
-                  </button>
-                  <button
-                    onClick={() => setBadgeModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-bold text-violet-300 transition-all hover:bg-violet-500/20 cursor-pointer"
-                  >
-                    <Award className="h-3.5 w-3.5 text-violet-400" />
-                    <span>{userStats?.badges?.length || 0} {t("profile.badgesEarned", "Badges Earned")}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                to="/report"
-                className="cf-button inline-flex items-center gap-2 cursor-pointer shadow-xl shadow-blue-600/30"
-              >
-                <PlusCircle className="h-4 w-4" />
-                <span>{t("nav.reportIssue", "Report New Issue")}</span>
-              </Link>
-              <Link
-                to="/map"
-                className="cf-button-secondary inline-flex items-center gap-2 cursor-pointer"
-              >
-                <MapPinned className="h-4 w-4 text-cyan-400" />
-                <span>{t("dashboard.viewMap", "Live Map")}</span>
-              </Link>
-              {isAdmin && (
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-2xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-sm font-semibold text-violet-300 hover:bg-violet-500/20"
-                >
-                  <ShieldCheck className="h-4 w-4 text-violet-400" />
-                  <span>Admin Command</span>
-                </Link>
-              )}
-              {isEngineer && (
-                <Link
-                  to="/engineer"
-                  className="inline-flex items-center gap-1.5 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/20"
-                >
-                  <HardHat className="h-4 w-4 text-cyan-400" />
-                  <span>Field Tasks</span>
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Metrics KPI Strip */}
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.myReports", "My Reports")}</p>
-              <p className="mt-1 text-2xl font-black text-white">{myIssues.length}</p>
-              <p className="mt-0.5 text-[10px] text-blue-400">{t("dashboard.totalSubmitted", "Total submitted")}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("status.IN_PROGRESS", "In Progress")}</p>
-              <p className="mt-1 text-2xl font-black text-cyan-400">
-                {myIssues.filter((i) => i.status === "IN_PROGRESS" || i.status === "ASSIGNED").length}
-              </p>
-              <p className="mt-0.5 text-[10px] text-cyan-300">{t("statusSub.IN_PROGRESS", "Under repair")}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("status.RESOLVED", "Resolved")}</p>
-              <p className="mt-1 text-2xl font-black text-emerald-400">
-                {myIssues.filter((i) => i.status === "RESOLVED" || i.status === "CLOSED").length}
-              </p>
-              <p className="mt-0.5 text-[10px] text-emerald-300">{t("statusSub.RESOLVED", "Fix completed")}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.openIssues", "City Open")}</p>
-              <p className="mt-1 text-2xl font-black text-amber-400">{overview?.open ?? 0}</p>
-              <p className="mt-0.5 text-[10px] text-amber-300">{t("statusSub.OPEN", "Awaiting fix")}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.resolved", "City Resolved")}</p>
-              <p className="mt-1 text-2xl font-black text-blue-400">{overview?.resolved ?? 0}</p>
-              <p className="mt-0.5 text-[10px] text-blue-300">{overview?.resolvedRate ?? 0}% {t("dashboard.resolutionRate", "success rate")}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">{t("dashboard.avgTime", "Avg Fix Time")}</p>
-              <p className="mt-1 text-2xl font-black text-violet-400">{overview?.avgResolutionDays ?? 0}d</p>
-              <p className="mt-0.5 text-[10px] text-violet-300">{t("dashboard.fromSubmission", "From submission")}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* ========================================================
-            2. DASHBOARD NAVIGATION TABS
-            ======================================================== */}
-        <div className="mt-8 flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: "my-reports", label: t("dashboard.myReports", "My Reports"), icon: ClipboardList, count: myIssues.length },
-              { id: "nearby", label: t("dashboard.nearbyIssues", "Nearby Issues"), icon: MapPinned, count: nearbyIssues.length },
-              { id: "activity", label: t("dashboard.communityFeed", "Community Feed"), icon: Activity },
-              { id: "analytics", label: t("dashboard.analytics", "Interactive Analytics"), icon: ChartNoAxesCombined },
-              { id: "leaderboard", label: t("dashboard.leaderboard", "Leaderboard & Badges"), icon: Trophy },
-            ].map((tab) => {
-              const TabIcon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
-                    activeTab === tab.id
-                      ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20"
-                      : "border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <TabIcon className="h-4 w-4" />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                        activeTab === tab.id ? "bg-white/25 text-white" : "bg-white/10 text-slate-300"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ========================================================
-            TAB 1: MY REPORTS & ISSUE PROGRESSION TIMELINE
-            ======================================================== */}
-        {activeTab === "my-reports" && (
-          <div className="mt-6 space-y-6">
-            {/* Search and Status Filters */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-              <div className="relative flex-1 sm:max-w-xs">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-cyan-400">
-                  <Search className="h-4 w-4" />
-                </span>
-                <input
-                  type="text"
-                  placeholder="Search my reports…"
-                  value={mySearch}
-                  onChange={(e) => setMySearch(e.target.value)}
-                  className="input pl-9 text-xs"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {["ALL", "PENDING_APPROVAL", "OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED", "CLOSED"].map(
-                  (st) => (
-                    <button
-                      key={st}
-                      onClick={() => setMyStatusFilter(st)}
-                      className={`rounded-xl px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
-                        myStatusFilter === st
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "border border-white/10 bg-white/5 text-slate-400 hover:text-white hover:bg-white/10"
-                      }`}
-                    >
-                      {st === "ALL" ? "All Statuses" : STATUS_META[st]?.label || st}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            {/* List of Citizen's Reports */}
-            {filteredMyIssues.length === 0 ? (
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center backdrop-blur-xl">
-                <Sprout className="h-10 w-10 text-cyan-400 mx-auto" />
-                <h3 className="mt-3 text-lg font-bold text-white">No complaints found</h3>
-                <p className="mt-1 text-xs text-slate-400">
-                  {mySearch || myStatusFilter !== "ALL"
-                    ? "Try adjusting your search or status filter."
-                    : "You haven't filed any complaints yet. Report an issue in your neighborhood to start tracking!"}
-                </p>
-                <Link to="/report" className="cf-button mt-4 inline-flex items-center gap-2">
-                  <PlusCircle className="h-4 w-4" />
-                  <span>File First Complaint</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
-                {filteredMyIssues.map((iss) => {
-                  const stepIdx = getTimelineIndex(iss.status);
-                  const isResolved = iss.status === "RESOLVED";
-                  const isVerified = iss.status === "CLOSED";
-
-                  return (
-                    <div
-                      key={iss.id}
-                      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#10182A]/90 to-[#080D1A]/95 p-5 backdrop-blur-xl transition-all duration-300 hover:border-blue-500/40 hover:shadow-2xl hover:shadow-blue-500/10"
-                    >
-                      {/* Top row */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <CategoryChip category={iss.category} small />
-                          <div>
-                            <span className="text-[11px] font-bold text-blue-400">#{iss.id}</span>
-                          </div>
-                        </div>
-                        <StatusBadge status={iss.status} />
-                      </div>
-
-                      {/* Title & Description */}
-                      <Link to={`/issues/${iss.id}`} className="mt-3 block">
-                        <h4 className="font-bold text-white text-base group-hover:text-blue-400 transition-colors line-clamp-1">
-                          {iss.title}
-                        </h4>
-                        <p className="mt-1 text-xs text-slate-400 line-clamp-2">{iss.description}</p>
-                      </Link>
-
-                      {/* Location & Time */}
-                      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-cyan-400 shrink-0" /> {iss.location}
-                        </span>
-                        {iss.ward && (
-                          <span className="flex items-center gap-1">
-                            <Building2 className="h-3.5 w-3.5 text-blue-400 shrink-0" /> {iss.ward}
-                          </span>
-                        )}
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" /> {timeAgo(iss.createdAt)}
-                        </span>
-                      </div>
-
-                      {/* 7-Stage Status Progression Timeline */}
-                      <div className="mt-5 border-t border-white/10 pt-4">
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
-                          Resolution Progression
-                        </p>
-                        <div className="relative flex items-center justify-between">
-                          <div className="absolute left-0 top-1/2 h-0.5 w-full -translate-y-1/2 bg-white/10 -z-0" />
-                          <div
-                            className="absolute left-0 top-1/2 h-0.5 -translate-y-1/2 bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500 -z-0"
-                            style={{ width: `${Math.max(0, Math.min(100, (stepIdx / 5) * 100))}%` }}
-                          />
-
-                          {TIMELINE_STEPS.map((step, idx) => {
-                            const isDone = stepIdx >= idx;
-                            const isCurrent = stepIdx === idx;
-
-                            return (
-                              <div key={step.key} className="relative z-10 flex flex-col items-center">
-                                <div
-                                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-all duration-300 ring-4 ring-[#10182A] ${
-                                    isCurrent
-                                      ? "bg-cyan-400 text-slate-900 shadow-lg shadow-cyan-400/50 scale-110"
-                                      : isDone
-                                      ? "bg-blue-600 text-white"
-                                      : "bg-slate-800 text-slate-500"
-                                  }`}
-                                  title={step.label}
-                                >
-                                  {isDone ? <Check className="h-3 w-3" /> : idx + 1}
-                                </div>
-                                <span
-                                  className={`mt-1 text-[9px] font-bold ${
-                                    isCurrent ? "text-cyan-400" : isDone ? "text-slate-300" : "text-slate-600"
-                                  }`}
-                                >
-                                  {step.label}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Verification CTA if Resolved */}
-                      {isResolved && (
-                        <div className="mt-4 flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3">
-                          <div className="text-xs">
-                            <p className="font-bold text-emerald-300">Action Required: Verify Resolution</p>
-                            <p className="text-[11px] text-emerald-400/80">
-                              The municipal engineer completed work. Please verify if the issue is solved.
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => setVerifyModal({ open: true, issue: iss, feedback: "" })}
-                            className="shrink-0 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-emerald-400 shadow-lg shadow-emerald-500/30 cursor-pointer inline-flex items-center gap-1"
-                          >
-                            <span>Verify Fix</span>
-                            <Sparkles className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )}
-
-                      {isVerified && (
-                        <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-cyan-400">
-                          <CheckCircle2 className="h-4 w-4" />
-                          <span>Verified by Citizen · Case Closed</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+      <div className="mx-auto max-w-[1380px]">
+        {(user?.role === "ADMIN" || user?.role === "ENGINEER") && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl cf-aurora-panel px-4 py-3 text-sm">
+            <span className="cf-text-secondary">
+              Viewing Citizen Portal preview as <strong className="cf-text-primary">{user.role}</strong>.
+            </span>
+            <Link
+              to={user.role === "ADMIN" ? "/admin" : "/engineer"}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#245FCC] dark:bg-[#5B8EFF] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#080D1C]"
+            >
+              Return to Role Console <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         )}
 
-        {/* ========================================================
-            TAB 2: NEARBY CIVIC ISSUES
-            ======================================================== */}
-        {activeTab === "nearby" && (
-          <div className="mt-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-white">
-                  Civic Issues in {user?.ward || "Your Vicinity"}
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Upvote local issues so municipal engineers prioritize repairs in your area.
-                </p>
-              </div>
-              <Link to="/map" className="cf-button-secondary text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                <MapPinned className="h-4 w-4 text-cyan-400" />
-                <span>Open Map View</span>
-              </Link>
-            </div>
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          <CitizenSidebar
+            activeSection={activeTab}
+            onSelectSection={handleSelectSection}
+            counts={{
+              myIssues: myIssues.length,
+              notifications: unreadCount,
+            }}
+          />
 
-            {nearbyIssues.length === 0 ? (
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-12 text-center backdrop-blur-xl">
-                <Sparkles className="h-10 w-10 text-amber-400 mx-auto" />
-                <h4 className="mt-2 text-base font-bold text-white">No active issues in your ward right now</h4>
-                <p className="text-xs text-slate-400 mt-1">
-                  Everything in your immediate area looks clean and reported issues are resolved.
-                </p>
-              </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {nearbyIssues.map((iss) => (
-                  <div
-                    key={iss.id}
-                    className="card card-hover flex flex-col justify-between overflow-hidden p-4"
-                  >
-                    <div>
-                      <div className="relative mb-3 h-32 w-full overflow-hidden rounded-2xl bg-slate-800">
-                        <img
-                          src={issuePhoto(iss)}
-                          alt={iss.title}
-                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                          onError={(e) => (e.currentTarget.src = "/img/hero.jpg")}
-                        />
-                        <div className="absolute top-2 left-2">
-                          <StatusBadge status={iss.status} />
-                        </div>
-                        <div className="absolute top-2 right-2">
-                          <PriorityBadge priority={iss.priority} />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <CategoryChip category={iss.category} small />
-                      </div>
-                      <Link to={`/issues/${iss.id}`} className="mt-1 block">
-                        <h4 className="font-bold text-white text-sm hover:text-blue-400 line-clamp-1">
-                          #{iss.id} {iss.title}
-                        </h4>
-                      </Link>
-                      <p className="mt-1 text-xs text-slate-400 line-clamp-2">{iss.description}</p>
-                    </div>
-
-                    <div className="mt-4 border-t border-white/10 pt-3 flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1 text-slate-300 truncate max-w-[140px] text-[11px]">
-                        <MapPin className="h-3 w-3 text-cyan-400 shrink-0" />
-                        <span>{iss.location}</span>
+          <main className="min-w-0 flex-1 w-full space-y-8">
+            {/* 1. CLEAN CITIZEN DASHBOARD HEADER */}
+            <header className="cf-aurora-panel rounded-2xl p-5 sm:p-6">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Logo size="sm" />
+                    <span className="text-xs font-semibold uppercase tracking-wider cf-text-muted">
+                      CivicFix AI
+                    </span>
+                    {user?.ward && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-2.5 py-0.5 text-xs font-medium text-[#245FCC] dark:text-[#36D9F5]">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {user.ward}
                       </span>
-                      <button
-                        onClick={() => handleUpvote(iss.id)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1 font-bold text-slate-200 transition-all hover:bg-blue-600 hover:border-transparent hover:text-white cursor-pointer"
-                      >
-                        <ThumbsUp className="h-3.5 w-3.5 text-cyan-400" />
-                        <span>{iss.upvotes || 0}</span>
-                      </button>
-                    </div>
+                    )}
                   </div>
-                ))}
+                  <h1 className="text-[28px] sm:text-[34px] font-bold leading-tight cf-text-primary">
+                    Welcome back, <span className="cf-grad-primary">{firstName}</span>
+                  </h1>
+                  <p className="text-sm sm:text-base cf-text-secondary">
+                    Together, we&apos;re building a cleaner, safer and smarter city.
+                  </p>
+                </div>
+
+                {/* Single Header Controls: Notifications, Theme Switcher, Profile */}
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection("notifications")}
+                    aria-label="Open notifications"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3.5 text-xs font-semibold cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition cursor-pointer"
+                  >
+                    <Bell className="h-4 w-4 text-[#245FCC] dark:text-[#36D9F5]" />
+                    <span>Notifications</span>
+                    {unreadCount > 0 && (
+                      <span className="rounded-full bg-[#245FCC] dark:bg-[#5B8EFF] px-2 py-0.5 text-xs font-semibold text-white dark:text-[#080D1C]">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition cursor-pointer"
+                    title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                  >
+                    {isDark ? <Sun className="h-4 w-4 text-[#FFC46B]" /> : <Moon className="h-4 w-4 text-[#245FCC]" />}
+                  </button>
+
+                  <Link
+                    to="/profile"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3 text-xs font-semibold cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-lg bg-[#245FCC] dark:bg-[#5B8EFF] text-xs font-bold text-white dark:text-[#080D1C]">
+                      {user?.avatarUrl ? (
+                        <img src={user.avatarUrl} alt={firstName} className="h-full w-full object-cover" />
+                      ) : (
+                        initials
+                      )}
+                    </span>
+                    <span className="hidden sm:inline">Profile</span>
+                  </Link>
+                </div>
+              </div>
+            </header>
+
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#C12F48]/40 dark:border-[#FF7185]/40 bg-[#FF7185]/12 px-4 py-3 text-sm font-medium text-[#C12F48] dark:text-[#FF7185]"
+              >
+                <span className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  {error}
+                </span>
+                <button type="button" onClick={() => setError("")} aria-label="Dismiss error" className="cursor-pointer">
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             )}
-          </div>
-        )}
 
-        {/* ========================================================
-            TAB 3: COMMUNITY ACTIVITY FEED
-            ======================================================== */}
-        {activeTab === "activity" && (
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-white">Live Community Activity</h3>
-                <p className="text-xs text-slate-400">Real-time reports, status updates, and resolutions across the city.</p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400">
-                <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                Live Feed
-              </span>
-            </div>
-
-            <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-              {communityActivity.map((act) => (
-                <div key={act.id} className="flex items-center justify-between p-4 transition hover:bg-white/5">
-                  <div className="flex items-center gap-3">
-                    <CategoryChip category={act.category} small />
-                    <div>
-                      <Link to={`/issues/${act.id}`} className="font-bold text-white text-sm hover:text-blue-400">
-                        #{act.id} {act.title}
-                      </Link>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                        <span>{act.ward || "City-wide"}</span>
-                        <span>·</span>
-                        <span>{act.user?.name || "Citizen"}</span>
-                        <span>·</span>
-                        <span>{timeAgo(act.createdAt)}</span>
+            {/* DASHBOARD HOME TAB */}
+            {activeTab === "my-reports" && (
+              <div className="space-y-8">
+                {/* 2. HERO SECTION (Clean, Bengaluru-inspired, one primary CTA + one secondary link) */}
+                <section aria-label="Citizen hero overview" className="cf-aurora-elevated rounded-2xl p-6 sm:p-8">
+                  <div className="grid items-center gap-6 lg:grid-cols-12">
+                    <div className="lg:col-span-7 space-y-4">
+                      <h2 className="text-[24px] sm:text-[32px] font-bold leading-snug cf-text-primary">
+                        Your City. Your Voice. <span className="cf-grad-primary">Your Impact.</span>
+                      </h2>
+                      <p className="max-w-xl text-sm sm:text-base leading-relaxed cf-text-secondary">
+                        Report civic problems, track improvements and help make your neighborhood better.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <Link
+                          to="/report"
+                          className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#245FCC] to-[#087FAD] dark:from-[#5B8EFF] dark:to-[#36D9F5] px-5 text-sm font-semibold text-white dark:text-[#080D1C] shadow-md transition hover:brightness-110"
+                        >
+                          <PlusCircle className="h-4 w-4" />
+                          <span>Report an Issue</span>
+                        </Link>
+                        <Link
+                          to="/map"
+                          className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-5 text-sm font-semibold cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition"
+                        >
+                          <Compass className="h-4 w-4 text-[#245FCC] dark:text-[#36D9F5]" />
+                          <span>Explore City Map</span>
+                        </Link>
                       </div>
                     </div>
+
+                    <div className="lg:col-span-5 h-[210px] sm:h-[230px]">
+                      <CitizenCityBackdrop />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <StatusBadge status={act.status} />
-                    <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-slate-300">
-                      <ThumbsUp className="h-3 w-3 text-amber-400" />
-                      <span>{act.upvotes || 0}</span>
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                </section>
 
-        {/* ========================================================
-            TAB 4: INTERACTIVE ANALYTICS (ALL 5 REQUIRED CHARTS)
-            ======================================================== */}
-        {activeTab === "analytics" && (
-          <div className="mt-6 space-y-6">
-            {/* Filter Bar */}
-            <FilterBar filters={filters} onChange={setFilters} onReset={() => setFilters(emptyFilters)} />
-
-            {/* Error Message */}
-            {error && (
-              <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-bold text-red-300 flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {/* Grid of 5 Charts */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Chart 1: Pie Chart - Issue Category Distribution */}
-              <div className="card card-hover p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-bold text-white text-base">Issue Category Distribution</h3>
-                    <p className="text-xs text-slate-400">Breakdown of reported issues by civic category</p>
-                  </div>
-                  <span className="text-xs font-bold text-blue-400">Pie Chart</span>
-                </div>
-                <div className="h-[280px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={categoryData}
-                        dataKey="count"
-                        nameKey="category"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={50}
-                        outerRadius={95}
-                        paddingAngle={3}
-                        label={(entry) => `${entry.count}`}
-                      >
-                        {categoryData.map((entry, i) => (
-                          <Cell
-                            key={entry.category}
-                            fill={PALETTE[i % PALETTE.length]}
-                            stroke="rgba(0,0,0,0.4)"
-                            strokeWidth={2}
-                            className="cursor-pointer hover:opacity-80 transition"
-                            onClick={() => {
-                              const foundKey = Object.keys(CATEGORY_LABELS).find((k) => CATEGORY_LABELS[k] === entry.category) || entry.category;
-                              navigate(`/issues?category=${foundKey}`);
-                            }}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip {...tooltipProps} />
-                      <Legend {...legendProps} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Chart 2: Bar Chart - Monthly Report Statistics */}
-              <div className="card card-hover p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-bold text-white text-base">Monthly Report Statistics</h3>
-                    <p className="text-xs text-slate-400">Volume of complaints logged per month</p>
-                  </div>
-                  <span className="text-xs font-bold text-cyan-400">Bar Chart</span>
-                </div>
-                <div className="h-[280px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={trendData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0"} />
-                      <XAxis dataKey="label" tick={axisTick} />
-                      <YAxis allowDecimals={false} tick={axisTick} />
-                      <Tooltip {...tooltipProps} />
-                      <Legend {...legendProps} />
-                      <Bar dataKey="count" name="Complaints Reported" fill="#3B82F6" radius={[6, 6, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Chart 3: Line Chart - Issue Resolution Trends */}
-              <div className="card card-hover p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-bold text-white text-base">Issue Resolution Trends</h3>
-                    <p className="text-xs text-slate-400">Comparison of newly reported vs resolved complaints over time</p>
-                  </div>
-                  <span className="text-xs font-bold text-violet-400">Line Chart</span>
-                </div>
-                <div className="h-[280px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={trendData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0"} />
-                      <XAxis dataKey="label" tick={axisTick} />
-                      <YAxis allowDecimals={false} tick={axisTick} />
-                      <Tooltip {...tooltipProps} />
-                      <Legend {...legendProps} />
-                      <Line
-                        type="monotone"
-                        dataKey="count"
-                        name="Reported"
-                        stroke="#3B82F6"
-                        strokeWidth={3}
-                        dot={{ r: 4, fill: "#3B82F6" }}
-                        activeDot={{ r: 6 }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="resolved"
-                        name="Resolved"
-                        stroke="#10B981"
-                        strokeWidth={3}
-                        dot={{ r: 4, fill: "#10B981" }}
-                        activeDot={{ r: 6 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Chart 4: Area Chart - Weekly Issue Reports */}
-              <div className="card card-hover p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-bold text-white text-base">Weekly Issue Reports</h3>
-                    <p className="text-xs text-slate-400">14-day daily incoming vs resolved grievance velocity</p>
-                  </div>
-                  <span className="text-xs font-bold text-amber-400">Area Chart</span>
-                </div>
-                <div className="h-[280px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={weeklyData}>
-                      <defs>
-                        <linearGradient id="areaReported" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                          <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
-                        </linearGradient>
-                        <linearGradient id="areaResolved" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.4} />
-                          <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0"} />
-                      <XAxis dataKey="label" tick={{ ...axisTick, fontSize: 10 }} />
-                      <YAxis allowDecimals={false} tick={axisTick} />
-                      <Tooltip {...tooltipProps} />
-                      <Legend {...legendProps} />
-                      <Area
-                        type="monotone"
-                        dataKey="reported"
-                        name="Reported"
-                        stroke="#3B82F6"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#areaReported)"
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="resolved"
-                        name="Resolved"
-                        stroke="#06B6D4"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#areaResolved)"
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* Chart 5: Horizontal Bar Chart - Department Performance */}
-              <div className="card card-hover p-6 lg:col-span-2">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-bold text-white text-base">Department Performance & Resolution Rate</h3>
-                    <p className="text-xs text-slate-400">
-                      Overall efficiency and resolution rate (%) across municipal divisions
+                {/* 3. FOUR CLEAN DASHBOARD STATISTICS CARDS (Blue, Amber, Purple, Emerald) */}
+                <section aria-label="Report summary statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {/* Total Reports -> Blue */}
+                  <div className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 border-t-2 border-t-[#245FCC] dark:border-t-[#5B8EFF]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold cf-text-secondary">Total Reports</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5B8EFF]/15 text-[#245FCC] dark:text-[#5B8EFF]">
+                        <FileText className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-3xl font-bold cf-text-primary">
+                      <CountUp value={myIssues.length} />
                     </p>
+                    <p className="mt-1 text-xs cf-text-muted">Submitted under your account</p>
                   </div>
-                  <span className="text-xs font-bold text-emerald-400">Horizontal Bar Chart</span>
-                </div>
-                <div className="h-[320px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart layout="vertical" data={departmentData} margin={{ left: 20, right: 30, top: 10, bottom: 10 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={isDark ? "rgba(255,255,255,0.08)" : "#E2E8F0"} />
-                      <XAxis type="number" unit="%" domain={[0, 100]} tick={axisTick} />
-                      <YAxis dataKey="shortName" type="category" width={110} tick={axisTick} />
-                      <Tooltip {...tooltipProps} />
-                      <Legend {...legendProps} />
-                      <Bar
-                        dataKey="resolutionRate"
-                        name="Resolution Rate (%)"
-                        fill="#06B6D4"
-                        radius={[0, 6, 6, 0]}
-                        className="cursor-pointer"
-                        onClick={(d) => {
-                          const cat = DEPT_TO_CAT[d.shortName];
-                          if (cat) navigate(`/issues?category=${cat}`);
-                          else navigate("/issues");
-                        }}
-                      >
-                        {departmentData.map((d, i) => (
-                          <Cell
-                            key={d.name}
-                            fill={d.resolutionRate > 50 ? "#10B981" : d.resolutionRate > 25 ? "#3B82F6" : "#F59E0B"}
-                            className="cursor-pointer hover:opacity-80 transition"
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* ========================================================
-            TAB 5: LEADERBOARD & CIVIC BADGES
-            ======================================================== */}
-        {activeTab === "leaderboard" && (
-          <div className="mt-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-bold text-white">Citizen Leaderboard</h3>
-                <p className="text-xs text-slate-400">
-                  Earn points by reporting issues, upvoting, and verifying completed resolutions!
-                </p>
-              </div>
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs font-bold text-amber-300">
-                Your Score: {userStats?.points || 0} pts · Rank #{userStats?.rank || "-"}
-              </div>
-            </div>
+                  {/* Open Issues -> Amber */}
+                  <div className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 border-t-2 border-t-[#945900] dark:border-t-[#FFC46B]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold cf-text-secondary">Open Issues</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFC46B]/18 text-[#945900] dark:text-[#FFC46B]">
+                        <Clock className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-3xl font-bold cf-text-primary">
+                      <CountUp value={openTotal} />
+                    </p>
+                    <p className="mt-1 text-xs cf-text-muted">Pending review or assigned</p>
+                  </div>
 
-            <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="border-b border-white/10 bg-white/5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                  <tr>
-                    <th className="p-4">Rank</th>
-                    <th className="p-4">Citizen</th>
-                    <th className="p-4">Ward</th>
-                    <th className="p-4 text-center">Reports</th>
-                    <th className="p-4 text-center">Resolved</th>
-                    <th className="p-4 text-center">Badges</th>
-                    <th className="p-4 text-right">Points</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10 font-medium">
-                  {leaderboardData.map((c, idx) => {
-                    const isMe = c.id === user?.id;
-                    const rankMedal = idx === 0 ? "1st" : idx === 1 ? "2nd" : idx === 2 ? "3rd" : `#${idx + 1}`;
+                  {/* In Progress -> Purple */}
+                  <div className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 border-t-2 border-t-[#704CC0] dark:border-t-[#A58BFF]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold cf-text-secondary">In Progress</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A58BFF]/18 text-[#704CC0] dark:text-[#A58BFF]">
+                        <Wrench className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-3xl font-bold cf-text-primary">
+                      <CountUp value={myCounts.IN_PROGRESS} />
+                    </p>
+                    <p className="mt-1 text-xs cf-text-muted">Active field work underway</p>
+                  </div>
 
-                    return (
-                      <tr
-                        key={c.id}
-                        className={`transition hover:bg-white/5 ${
-                          isMe ? "bg-blue-600/15 font-bold text-white" : ""
-                        }`}
-                      >
-                        <td className="p-4 text-sm font-black">
-                          {idx < 3 ? (
-                            <span className={`inline-flex items-center gap-1 font-bold ${idx === 0 ? "text-amber-400" : idx === 1 ? "text-slate-300" : "text-amber-600"}`}>
-                              <Trophy className="h-4 w-4" />
-                              <span>{rankMedal}</span>
-                            </span>
-                          ) : (
-                            <span className="text-slate-400">{rankMedal}</span>
-                          )}
-                        </td>
-                        <td className="p-4">
-                          <div className="flex items-center gap-2">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-500/20 text-xs font-bold text-blue-300">
-                              {c.name.charAt(0).toUpperCase()}
-                            </span>
-                            <div>
-                              <span>{c.name}</span>
-                              {isMe && (
-                                <span className="ml-2 rounded-full bg-blue-500/20 px-2 py-0.5 text-[9px] font-extrabold text-blue-300">
-                                  YOU
+                  {/* Resolved -> Emerald */}
+                  <div className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 border-t-2 border-t-[#087F5B] dark:border-t-[#39D6A0]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold cf-text-secondary">Resolved</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#39D6A0]/18 text-[#087F5B] dark:text-[#39D6A0]">
+                        <CheckCircle2 className="h-5 w-5" />
+                      </span>
+                    </div>
+                    <p className="mt-3 text-3xl font-bold cf-text-primary">
+                      <CountUp value={resolvedTotal} />
+                    </p>
+                    <p className="mt-1 text-xs cf-text-muted">Completed or citizen verified</p>
+                  </div>
+                </section>
+
+                {/* 4. QUICK ACTIONS (Four single-purpose cards) */}
+                <section aria-label="Quick actions" className="space-y-3">
+                  <h2 className="text-[21px] sm:text-[24px] font-semibold cf-text-primary">
+                    Quick Actions
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <Link
+                      to="/report"
+                      className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 flex flex-col justify-between gap-3 group"
+                    >
+                      <div className="space-y-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5B8EFF]/15 text-[#245FCC] dark:text-[#5B8EFF]">
+                          <PlusCircle className="h-5 w-5" />
+                        </span>
+                        <h3 className="text-base font-semibold cf-text-primary">Report an Issue</h3>
+                        <p className="text-sm cf-text-secondary">
+                          Submit a photo and location for road, lighting, or sanitation faults.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF] group-hover:underline">
+                        Open form <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSection("complaints")}
+                      className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 flex flex-col justify-between gap-3 text-left group cursor-pointer"
+                    >
+                      <div className="space-y-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#36D9F5]/15 text-[#087FAD] dark:text-[#36D9F5]">
+                          <FileText className="h-5 w-5" />
+                        </span>
+                        <h3 className="text-base font-semibold cf-text-primary">View My Complaints</h3>
+                        <p className="text-sm cf-text-secondary">
+                          Filter submitted reports and inspect engineer verification steps.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#087FAD] dark:text-[#36D9F5] group-hover:underline">
+                        See complaints <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+
+                    <Link
+                      to="/map"
+                      className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 flex flex-col justify-between gap-3 group"
+                    >
+                      <div className="space-y-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A58BFF]/15 text-[#704CC0] dark:text-[#A58BFF]">
+                          <MapPin className="h-5 w-5" />
+                        </span>
+                        <h3 className="text-base font-semibold cf-text-primary">Explore City Map</h3>
+                        <p className="text-sm cf-text-secondary">
+                          Inspect live Bengaluru ward reports on the interactive city map.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#704CC0] dark:text-[#A58BFF] group-hover:underline">
+                        Open map <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSection("community")}
+                      className="cf-aurora-panel cf-aurora-hover rounded-2xl p-5 flex flex-col justify-between gap-3 text-left group cursor-pointer"
+                    >
+                      <div className="space-y-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#39D6A0]/15 text-[#087F5B] dark:text-[#39D6A0]">
+                          <Users className="h-5 w-5" />
+                        </span>
+                        <h3 className="text-base font-semibold cf-text-primary">Community</h3>
+                        <p className="text-sm cf-text-secondary">
+                          Browse recent neighborhood reports and upvote priority repairs.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#087F5B] dark:text-[#39D6A0] group-hover:underline">
+                        Browse feed <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                  </div>
+                </section>
+
+                {/* 5. RECENT COMPLAINTS & TIMELINE (Shows latest 4 complaints + single "View All Complaints" action) */}
+                <section aria-label="Recent complaints" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-[21px] sm:text-[24px] font-semibold cf-text-primary">
+                        Recent Complaints
+                      </h2>
+                      <p className="text-sm cf-text-secondary">
+                        Latest updates and resolution timelines from your reported grievances.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSection("complaints")}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-4 text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF] hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition cursor-pointer"
+                    >
+                      <span>View All Complaints</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {loading ? (
+                    <div className="space-y-4">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="cf-aurora-panel h-36 animate-pulse rounded-2xl" />
+                      ))}
+                    </div>
+                  ) : myIssues.length === 0 ? (
+                    <div className="cf-aurora-panel rounded-2xl p-8 text-center space-y-3">
+                      <p className="text-base font-semibold cf-text-primary">No complaints filed yet</p>
+                      <p className="text-sm cf-text-secondary">
+                        Once you report an issue, its live 6-stage progress timeline will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {myIssues.slice(0, 4).map((issue) => {
+                        const statusMeta = CITIZEN_STATUS_STYLE[issue.status] || CITIZEN_STATUS_STYLE.OPEN;
+                        return (
+                          <article key={issue.id} className="cf-aurora-panel rounded-2xl p-5">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                              <div className="space-y-1.5 min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-xs font-semibold text-[#245FCC] dark:text-[#36D9F5]">
+                                    #{issue.id}
+                                  </span>
+                                  <CategoryChip category={issue.category} small />
+                                  <span className="text-xs cf-text-muted">{fmtDate(issue.createdAt)}</span>
+                                </div>
+                                <h3 className="text-base sm:text-[18px] font-semibold cf-text-primary truncate">
+                                  {issue.title}
+                                </h3>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                                <span
+                                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.cls}`}
+                                >
+                                  {statusMeta.label}
                                 </span>
-                              )}
+
+                                {issue.status === "RESOLVED" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setVerifyModal(issue);
+                                      setVerifyFeedback("");
+                                    }}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#087F5B] dark:bg-[#39D6A0] px-3.5 text-xs font-semibold text-white dark:text-[#080D1C] cursor-pointer"
+                                  >
+                                    <ShieldCheck className="h-4 w-4" />
+                                    Verify Fix
+                                  </button>
+                                )}
+
+                                <Link
+                                  to={`/issues/${issue.id}`}
+                                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3.5 text-xs font-semibold cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition"
+                                >
+                                  <span>View Details</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="p-4 text-slate-400">{c.ward || "City-wide"}</td>
-                        <td className="p-4 text-center font-bold text-white">{c.reportsCount}</td>
-                        <td className="p-4 text-center font-bold text-emerald-400">{c.resolvedCount}</td>
-                        <td className="p-4 text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            {c.badges.map((b) => (
-                              <span key={b.id} title={`${b.name}: ${b.desc}`} className="p-1 rounded-lg bg-white/5 border border-white/10 text-cyan-300 cursor-help inline-flex">
-                                <Award className="h-3.5 w-3.5" />
+
+                            <ComplaintTimeline status={issue.status} />
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                {/* 6. CIVIC POINTS & PROFILE + COMPACT NOTIFICATIONS PANEL */}
+                <section aria-label="Civic profile and notifications" className="grid gap-6 lg:grid-cols-12">
+                  {/* Combined Civic Points & Profile Card */}
+                  <div className="cf-aurora-panel lg:col-span-6 rounded-2xl p-6 flex flex-col justify-between gap-5">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-[21px] font-semibold cf-text-primary">
+                          Civic Points &amp; Profile
+                        </h2>
+                        <Link
+                          to="/profile"
+                          className="text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF] hover:underline"
+                        >
+                          Manage Profile
+                        </Link>
+                      </div>
+
+                      <div className="flex items-center gap-4 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] p-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#245FCC] dark:bg-[#5B8EFF] text-sm font-bold text-white dark:text-[#080D1C]">
+                          {user?.avatarUrl ? (
+                            <img src={user.avatarUrl} alt={firstName} className="h-full w-full object-cover" />
+                          ) : (
+                            initials
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-base font-semibold cf-text-primary">{user?.name}</p>
+                          <p className="truncate text-xs cf-text-secondary">
+                            {user?.ward || "Ward not set"} · {myIssues.length} reports submitted
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-xl font-bold text-[#087F5B] dark:text-[#39D6A0]">{civicPoints}</p>
+                          <p className="text-xs cf-text-muted">Civic Points</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider cf-text-muted mb-2">
+                          Unlocked Achievements
+                        </p>
+                        {achievements.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {achievements.map((badge) => (
+                              <span
+                                key={badge}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3 py-1.5 text-xs font-medium cf-text-primary"
+                              >
+                                <Trophy className="h-3.5 w-3.5 text-[#945900] dark:text-[#FFC46B]" />
+                                {badge}
                               </span>
                             ))}
                           </div>
-                        </td>
-                        <td className="p-4 text-right font-black text-amber-400 text-sm">
-                          {c.points} <span className="text-[10px] text-slate-500">pts</span>
-                        </td>
-                      </tr>
+                        ) : (
+                          <p className="text-sm cf-text-secondary">
+                            Submit and verify issues to unlock neighborhood civic achievements.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Compact Notification Panel */}
+                  <div className="cf-aurora-panel lg:col-span-6 rounded-2xl p-6 flex flex-col justify-between gap-4">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-[21px] font-semibold cf-text-primary flex items-center gap-2">
+                          <Bell className="h-5 w-5 text-[#245FCC] dark:text-[#36D9F5]" />
+                          Notifications
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSection("notifications")}
+                          className="text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF] hover:underline cursor-pointer"
+                        >
+                          View All
+                        </button>
+                      </div>
+
+                      {notifications.length === 0 ? (
+                        <p className="text-sm cf-text-secondary py-6">
+                          You are all caught up. Recent updates will appear here.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {notifications.slice(0, 4).map((item) => (
+                            <Link
+                              key={item.id}
+                              to={item.link || "/dashboard"}
+                              className="flex items-start gap-3 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] p-3 hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition"
+                            >
+                              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#5B8EFF]/15 text-[#245FCC] dark:text-[#5B8EFF]">
+                                <Bell className="h-4 w-4" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="truncate text-sm font-semibold cf-text-primary">{item.title}</p>
+                                  {item.unread && (
+                                    <span
+                                      aria-label="Unread"
+                                      className="h-2 w-2 shrink-0 rounded-full bg-[#245FCC] dark:bg-[#36D9F5]"
+                                    />
+                                  )}
+                                </div>
+                                <p className="truncate text-xs cf-text-secondary mt-0.5">{item.message}</p>
+                                {item.time && (
+                                  <p className="text-xs cf-text-muted mt-1">{timeAgo(item.time)}</p>
+                                )}
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Citizen-only sponsored broadcasts */}
+                {user?.role === "USER" && (
+                  <section aria-label="Citizen civic broadcasts">
+                    <CitizenAdSection placement="DASHBOARD" compact />
+                  </section>
+                )}
+              </div>
+            )}
+
+            {/* ALL MY COMPLAINTS VIEW */}
+            {activeTab === "complaints" && (
+              <section aria-label="All citizen complaints" className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[22px] sm:text-[26px] font-bold cf-text-primary">
+                      My Complaints ({filteredComplaints.length})
+                    </h2>
+                    <p className="text-sm cf-text-secondary">
+                      Filter by category, status, ward, or keyword across your complete history.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    disabled={filteredComplaints.length === 0}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-4 text-xs font-semibold cf-text-primary disabled:opacity-45 cursor-pointer"
+                  >
+                    <Download className="h-4 w-4 text-[#245FCC] dark:text-[#36D9F5]" />
+                    Export CSV
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "ALL", label: `All (${myCounts.ALL})` },
+                    { id: "PENDING_APPROVAL", label: `Pending (${myCounts.PENDING_APPROVAL})` },
+                    { id: "OPEN", label: `Reported (${myCounts.OPEN})` },
+                    { id: "ASSIGNED", label: `Assigned (${myCounts.ASSIGNED})` },
+                    { id: "IN_PROGRESS", label: `In Progress (${myCounts.IN_PROGRESS})` },
+                    { id: "RESOLVED", label: `Resolved (${myCounts.RESOLVED})` },
+                    { id: "CLOSED", label: `Verified (${myCounts.CLOSED})` },
+                  ].map((pill) => {
+                    const active = statusQuickFilter === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setStatusQuickFilter(pill.id)}
+                        className={`h-9 rounded-xl px-3.5 text-xs font-semibold transition cursor-pointer ${
+                          active
+                            ? "bg-[#245FCC] dark:bg-[#5B8EFF] text-white dark:text-[#080D1C]"
+                            : "border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] cf-text-secondary hover:cf-text-primary"
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+                </div>
+
+                <FilterBar
+                  filters={filters}
+                  onChange={setFilters}
+                  onReset={() => {
+                    setStatusQuickFilter("ALL");
+                    setFilters({
+                      q: "",
+                      category: "",
+                      status: "",
+                      priority: "",
+                      ward: "",
+                      department: "",
+                      from: "",
+                      to: "",
+                    });
+                  }}
+                />
+
+                {filteredComplaints.length === 0 ? (
+                  <div className="cf-aurora-panel rounded-2xl p-10 text-center space-y-2">
+                    <p className="text-base font-semibold cf-text-primary">No matching complaints found</p>
+                    <p className="text-sm cf-text-secondary">Try clearing one or more filters above.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredComplaints.map((issue) => {
+                      const statusMeta = CITIZEN_STATUS_STYLE[issue.status] || CITIZEN_STATUS_STYLE.OPEN;
+                      const thumb = issuePhoto(issue);
+                      return (
+                        <article key={issue.id} className="cf-aurora-panel rounded-2xl p-5">
+                          <div className="flex flex-col sm:flex-row gap-4">
+                            {thumb && (
+                              <Link
+                                to={`/issues/${issue.id}`}
+                                className="h-32 sm:h-24 sm:w-32 shrink-0 overflow-hidden rounded-xl border border-[var(--cp-border)]"
+                              >
+                                <img src={thumb} alt={issue.title} loading="lazy" className="h-full w-full object-cover" />
+                              </Link>
+                            )}
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-xs font-semibold text-[#245FCC] dark:text-[#36D9F5]">
+                                    #{issue.id}
+                                  </span>
+                                  <CategoryChip category={issue.category} small />
+                                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.cls}`}>
+                                    {statusMeta.label}
+                                  </span>
+                                </div>
+                                <span className="text-xs cf-text-muted">{fmtDate(issue.createdAt)}</span>
+                              </div>
+                              <Link to={`/issues/${issue.id}`} className="block text-base font-semibold cf-text-primary hover:underline">
+                                {issue.title}
+                              </Link>
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <span className="text-xs cf-text-secondary flex items-center gap-1">
+                                  <MapPin className="h-3.5 w-3.5 text-[#087FAD] dark:text-[#36D9F5]" />
+                                  {issue.ward || issue.location || "Bengaluru"}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  {issue.status === "RESOLVED" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setVerifyModal(issue);
+                                        setVerifyFeedback("");
+                                      }}
+                                      className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#087F5B] dark:bg-[#39D6A0] px-3 text-xs font-semibold text-white dark:text-[#080D1C] cursor-pointer"
+                                    >
+                                      <ShieldCheck className="h-3.5 w-3.5" />
+                                      Verify Fix
+                                    </button>
+                                  )}
+                                  <Link
+                                    to={`/issues/${issue.id}`}
+                                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3 text-xs font-semibold cf-text-primary"
+                                  >
+                                    View Details <ArrowRight className="h-3.5 w-3.5" />
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <ComplaintTimeline status={issue.status} />
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* COMMUNITY TAB */}
+            {activeTab === "community" && (
+              <section aria-label="Community grievances" className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[22px] sm:text-[26px] font-bold cf-text-primary">
+                      Community Feed
+                    </h2>
+                    <p className="text-sm cf-text-secondary">
+                      Recent grievances reported across Bengaluru wards. Upvote issues to help prioritize repairs.
+                    </p>
+                  </div>
+                  <Link
+                    to="/issues"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-4 text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF]"
+                  >
+                    Open Full Public Feed <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  {communityIssues.map((issue) => (
+                    <article key={issue.id} className="cf-aurora-panel rounded-2xl p-5 flex flex-col justify-between gap-3">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <StatusBadge status={issue.status} size="sm" />
+                          <span className="text-xs cf-text-muted">{timeAgo(issue.createdAt)}</span>
+                        </div>
+                        <Link to={`/issues/${issue.id}`} className="block text-base font-semibold cf-text-primary hover:underline">
+                          #{issue.id} · {issue.title}
+                        </Link>
+                        <p className="text-xs cf-text-secondary flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-[#087FAD] dark:text-[#36D9F5]" />
+                          {issue.ward || issue.location || "Bengaluru"}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-[var(--cp-border)] pt-3">
+                        <button
+                          type="button"
+                          onClick={() => handleUpvote(issue.id)}
+                          disabled={upvotingId === issue.id}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-3 text-xs font-semibold cf-text-primary hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition cursor-pointer"
+                        >
+                          <ThumbsUp className="h-3.5 w-3.5 text-[#245FCC] dark:text-[#36D9F5]" />
+                          <span>{issue.upvotes ?? 0} Upvotes</span>
+                        </button>
+                        <Link
+                          to={`/issues/${issue.id}`}
+                          className="text-xs font-semibold text-[#245FCC] dark:text-[#5B8EFF] hover:underline"
+                        >
+                          View Details
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* FULL NOTIFICATIONS TAB */}
+            {activeTab === "notifications" && (
+              <section aria-label="All notifications" className="cf-aurora-panel rounded-2xl p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[22px] sm:text-[26px] font-bold cf-text-primary">
+                      Notification Center
+                    </h2>
+                    <p className="text-sm cf-text-secondary">
+                      Status transitions and community updates on your submitted grievances.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] px-4 text-xs font-semibold text-[#245FCC] dark:text-[#36D9F5] cursor-pointer"
+                  >
+                    <CheckCheck className="h-4 w-4" />
+                    Mark All Read
+                  </button>
+                </div>
+
+                {notifications.length === 0 ? (
+                  <p className="text-sm cf-text-secondary py-6">No notifications available.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {notifications.map((n) => (
+                      <Link
+                        key={n.id}
+                        to={n.link || "/dashboard"}
+                        className="flex items-start justify-between gap-4 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-bg-secondary)] p-4 hover:border-[#245FCC] dark:hover:border-[#36D9F5] transition"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#5B8EFF]/15 text-[#245FCC] dark:text-[#5B8EFF]">
+                            <Bell className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold cf-text-primary">{n.title}</p>
+                            <p className="mt-0.5 text-xs cf-text-secondary">{n.message}</p>
+                            {n.time && (
+                              <p className="mt-1 text-xs cf-text-muted">
+                                {fmtDate(n.time)} · {timeAgo(n.time)}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        {n.unread && (
+                          <span
+                            aria-label="Unread"
+                            className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#245FCC] dark:bg-[#36D9F5]"
+                          />
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </main>
+        </div>
       </div>
 
-      {/* ========================================================
-          VERIFICATION MODAL
-          ======================================================== */}
-      {verifyModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border border-white/20 bg-[#0C162B] p-6 shadow-2xl animate-pop">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Verify Resolution</h3>
+      {/* Citizen Resolution Verification Modal */}
+      {verifyModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+        >
+          <div className="cf-aurora-elevated w-full max-w-md rounded-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold cf-text-primary">Verify Issue Resolution</h3>
+                <p className="text-sm cf-text-secondary mt-1">
+                  Confirm that <strong>#{verifyModal.id} · {verifyModal.title}</strong> has been resolved satisfactorily.
+                </p>
+              </div>
               <button
-                onClick={() => setVerifyModal({ open: false, issue: null, feedback: "" })}
-                className="text-slate-400 hover:text-white p-1 transition cursor-pointer"
+                type="button"
+                onClick={() => setVerifyModal(null)}
+                aria-label="Close modal"
+                className="rounded-lg p-1 cf-text-muted hover:cf-text-primary cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-2 text-xs text-slate-400">
-              Confirm that #{verifyModal.issue?.id} “{verifyModal.issue?.title}” has been satisfactorily fixed.
-            </p>
-
-            <form onSubmit={handleVerify} className="mt-4 space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-slate-300">Citizen Verification Feedback</label>
-                <textarea
-                  rows={3}
-                  value={verifyModal.feedback}
-                  onChange={(e) => setVerifyModal({ ...verifyModal, feedback: e.target.value })}
-                  placeholder="e.g., Road was properly paved, clean and safe to drive now."
-                  className="input mt-1 w-full text-xs"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+            <form onSubmit={handleVerifySubmit} className="space-y-4">
+              <textarea
+                rows={3}
+                value={verifyFeedback}
+                onChange={(e) => setVerifyFeedback(e.target.value)}
+                placeholder="Optional feedback on the repair quality..."
+                className="cf-aurora-input w-full rounded-xl p-3 text-sm outline-none"
+              />
+              <div className="flex justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setVerifyModal({ open: false, issue: null, feedback: "" })}
-                  className="cf-button-secondary text-xs cursor-pointer"
+                  onClick={() => setVerifyModal(null)}
+                  className="h-10 rounded-xl border border-[var(--cp-border)] px-4 text-xs font-semibold cf-text-secondary cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={busy}
-                  className="cf-button text-xs flex items-center gap-1.5 cursor-pointer"
+                  disabled={verifying}
+                  className="h-10 rounded-xl bg-[#087F5B] dark:bg-[#39D6A0] px-4 text-xs font-semibold text-white dark:text-[#080D1C] disabled:opacity-60 cursor-pointer"
                 >
-                  <Check className="h-4 w-4" />
-                  <span>Confirm & Verify</span>
+                  {verifying ? "Confirming..." : "Confirm & Close Issue"}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          BADGE & GAMIFICATION MODAL
-          ======================================================== */}
-      {badgeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl border border-white/20 bg-[#0C162B] p-6 shadow-2xl animate-pop">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-amber-400" />
-                <h3 className="text-lg font-bold text-white">Civic Achievement Badges</h3>
-              </div>
-              <button onClick={() => setBadgeModalOpen(false)} className="text-slate-400 hover:text-white p-1 transition cursor-pointer">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Your contribution points: <b className="text-amber-400">{userStats?.points || 0} pts</b> · City Rank: <b className="text-cyan-400">#{userStats?.rank || "-"}</b>
-            </p>
-
-            <div className="mt-5 grid grid-cols-2 gap-3 max-h-[380px] overflow-y-auto pr-1">
-              {[
-                { id: "pioneer", name: "Civic Pioneer", icon: Sprout, desc: "Reported first civic issue" },
-                { id: "active", name: "Active Citizen", icon: Sparkles, desc: "Reported 3+ issues" },
-                { id: "guardian", name: "Ward Guardian", icon: ShieldCheck, desc: "Reported 5+ issues in ward" },
-                { id: "champion", name: "Civic Champion", icon: Trophy, desc: "Reported 10+ civic issues" },
-                { id: "impact", name: "Impact Maker", icon: CheckCircle2, desc: "2+ issues reached full resolution" },
-                { id: "popular", name: "Community Voice", icon: Megaphone, desc: "Received 15+ community upvotes" },
-              ].map((b) => {
-                const unlocked = userStats?.badges?.some((ub) => ub.id === b.id);
-                const BadgeIcon = b.icon;
-
-                return (
-                  <div
-                    key={b.id}
-                    className={`rounded-2xl border p-3 text-left transition-all ${
-                      unlocked
-                        ? "border-amber-500/40 bg-amber-500/10 shadow-lg shadow-amber-500/10"
-                        : "border-white/5 bg-white/5 opacity-50 grayscale"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/30">
-                        <BadgeIcon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white">{b.name}</p>
-                        <p className="text-[10px] text-amber-300 font-semibold inline-flex items-center gap-1">
-                          {unlocked ? (
-                            <>
-                              <Check className="h-3 w-3 text-emerald-400" />
-                              <span>UNLOCKED</span>
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="h-3 w-3 text-slate-500" />
-                              <span>LOCKED</span>
-                            </>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[11px] text-slate-400">{b.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button onClick={() => setBadgeModalOpen(false)} className="cf-button-secondary text-xs cursor-pointer">
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}

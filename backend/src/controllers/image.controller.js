@@ -1,59 +1,65 @@
-import path from "path";
-import fs from "fs";
-import { fileURLToPath } from "url";
 import multer from "multer";
 import prisma from "../config/prisma.js";
+import {
+  ALLOWED_MIME_EXT,
+  MAX_IMAGE_BYTES,
+  persistImageBuffer,
+  removeStoredImage,
+} from "../config/cloudinary.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const uploadsDir = path.join(__dirname, "..", "..", "uploads");
-fs.mkdirSync(uploadsDir, { recursive: true });
+const memoryStorage = multer.memoryStorage();
 
-const ALLOWED = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-};
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = ALLOWED[file.mimetype] || path.extname(file.originalname).toLowerCase() || ".jpg";
-    cb(null, `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-  },
-});
-
-const uploader = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
+const issueUploader = multer({
+  storage: memoryStorage,
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 5 },
   fileFilter: (req, file, cb) => {
-    if (ALLOWED[file.mimetype]) return cb(null, true);
+    if (ALLOWED_MIME_EXT[file.mimetype]) return cb(null, true);
     cb(new Error("Only JPG, PNG, WEBP or GIF images are allowed"));
   },
 }).array("images", 5);
 
+const singleImageUploader = (fieldName) =>
+  multer({
+    storage: memoryStorage,
+    limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+    fileFilter: (req, file, cb) => {
+      if (ALLOWED_MIME_EXT[file.mimetype]) return cb(null, true);
+      cb(new Error("Only JPG, PNG, WEBP or GIF images are allowed"));
+    },
+  }).single(fieldName);
+
 /** multer wrapper that converts errors into normal next(err) with a 400 status */
 export function uploadImagesMw(req, res, next) {
-  uploader(req, res, (err) => {
+  issueUploader(req, res, (err) => {
     if (err) {
-      const e = { status: 400, message: err.message, code: err.code };
-      return next(e);
+      return next({ status: 400, message: err.message, code: err.code });
     }
     next();
   });
 }
 
-const cleanup = (files) => {
-  if (Array.isArray(files)) files.forEach((f) => fs.unlink(f.path, () => {}));
-};
+export function uploadSingleImageMw(fieldName = "image") {
+  const mw = singleImageUploader(fieldName);
+  return (req, res, next) => {
+    mw(req, res, (err) => {
+      if (err) {
+        return next({ status: 400, message: err.message, code: err.code });
+      }
+      next();
+    });
+  };
+}
 
 /** POST /api/issues/:id/images — owner or staff attach photos (max 5, field name "images") */
 export async function addImages(req, res, next) {
   try {
     const issueId = parseInt(req.params.id, 10);
+    if (!Number.isFinite(issueId)) {
+      return res.status(400).json({ error: "Invalid issue ID" });
+    }
+
     const issue = await prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
-      cleanup(req.files);
       return res.status(404).json({ error: "Issue not found" });
     }
     const canEdit =
@@ -61,19 +67,40 @@ export async function addImages(req, res, next) {
       issue.assignedToId === req.user.id ||
       ["ENGINEER", "ADMIN"].includes(req.user.role);
     if (!canEdit) {
-      cleanup(req.files);
       return res.status(403).json({ error: "You cannot add photos to this issue" });
     }
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "Select at least one image (JPG, PNG, WEBP, GIF, max 5MB each)" });
     }
 
+    const uploaded = [];
+    try {
+      for (const file of req.files) {
+        const stored = await persistImageBuffer({
+          buffer: file.buffer,
+          mimetype: file.mimetype,
+          originalname: file.originalname,
+          folder: "civicfix/issues",
+        });
+        uploaded.push(stored);
+      }
+    } catch (err) {
+      await Promise.all(uploaded.map((u) => removeStoredImage(u)));
+      throw err;
+    }
+
     const rows = await prisma.$transaction(
-      req.files.map((f) => prisma.issueImage.create({ data: { issueId, url: `/uploads/${f.filename}` } }))
+      uploaded.map((u) =>
+        prisma.issueImage.create({
+          data: { issueId, url: u.url, publicId: u.publicId },
+        })
+      )
     );
-    res.status(201).json({ images: rows.map((r) => ({ id: r.id, url: r.url })) });
+
+    res.status(201).json({
+      images: rows.map((r) => ({ id: r.id, url: r.url })),
+    });
   } catch (err) {
-    cleanup(req.files);
     next(err);
   }
 }
@@ -93,7 +120,7 @@ export async function removeImage(req, res, next) {
       ["ENGINEER", "ADMIN"].includes(req.user.role);
     if (!canEdit) return res.status(403).json({ error: "You cannot remove this image" });
 
-    fs.unlink(path.join(uploadsDir, path.basename(image.url)), () => {});
+    await removeStoredImage({ url: image.url, publicId: image.publicId });
     await prisma.issueImage.delete({ where: { id: image.id } });
     res.json({ message: "Image removed", id: image.id });
   } catch (err) {

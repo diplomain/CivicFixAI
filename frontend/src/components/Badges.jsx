@@ -97,11 +97,11 @@ export function CategoryChip({ category, small = false }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1 font-semibold text-slate-200 backdrop-blur-md shadow-sm ${
-        small ? "text-[11px]" : "text-xs"
+      className={`inline-flex items-center gap-1.5 rounded-xl border border-[#1E3255]/15 dark:border-white/15 bg-[#EAF0F9] dark:bg-white/10 px-2.5 py-1 font-semibold text-[#17243B] dark:text-[#F5F7FF] backdrop-blur-md ${
+        small ? "text-xs" : "text-xs"
       }`}
     >
-      <Icon className={`${small ? "h-3 w-3" : "h-3.5 w-3.5"} text-cyan-300 shrink-0`} />
+      <Icon className="h-3.5 w-3.5 text-[#245FCC] dark:text-[#36D9F5] shrink-0" />
       <span>{label}</span>
     </span>
   );

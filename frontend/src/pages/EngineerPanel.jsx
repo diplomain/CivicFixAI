@@ -280,24 +280,24 @@ export default function EngineerPanel() {
 
           {/* 4 Performance Metric Cards */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">Assigned Orders</p>
+            <div className="cf-glass cf-card-3d rounded-2xl border border-indigo-400/25 bg-[#222641]/80 p-4 backdrop-blur-xl">
+              <p className="text-[11px] font-semibold text-slate-300">Assigned Orders</p>
               <p className="mt-1 text-2xl font-black text-amber-400">{assignedList.length}</p>
               <p className="mt-0.5 text-[10px] text-amber-300">Ready to start</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">In Progress</p>
-              <p className="mt-1 text-2xl font-black text-cyan-400">{inProgressList.length}</p>
+            <div className="cf-glass cf-card-3d rounded-2xl border border-cyan-400/25 bg-[#222641]/80 p-4 backdrop-blur-xl">
+              <p className="text-[11px] font-semibold text-slate-300">In Progress</p>
+              <p className="mt-1 text-2xl font-black text-[#22D3EE]">{inProgressList.length}</p>
               <p className="mt-0.5 text-[10px] text-cyan-300">Under active repair</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">Resolved This Month</p>
+            <div className="cf-glass cf-card-3d rounded-2xl border border-indigo-400/25 bg-[#222641]/80 p-4 backdrop-blur-xl">
+              <p className="text-[11px] font-semibold text-slate-300">Resolved This Month</p>
               <p className="mt-1 text-2xl font-black text-emerald-400">{resolvedThisMonth}</p>
               <p className="mt-0.5 text-[10px] text-emerald-300">Total completed: {completedList.length}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-              <p className="text-[11px] font-semibold text-slate-400">Avg. Fix Velocity</p>
-              <p className="mt-1 text-2xl font-black text-violet-400">{avgFixTime}</p>
+            <div className="cf-glass cf-card-3d rounded-2xl border border-indigo-400/25 bg-[#222641]/80 p-4 backdrop-blur-xl">
+              <p className="text-[11px] font-semibold text-slate-300">Avg. Fix Velocity</p>
+              <p className="mt-1 text-2xl font-black text-indigo-300">{avgFixTime}</p>
               <p className="mt-0.5 text-[10px] text-violet-300">Start to completion</p>
             </div>
           </div>

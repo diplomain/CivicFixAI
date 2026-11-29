@@ -10,7 +10,7 @@ export function buildFilterWhere({ ward, category, priority, status, dateRange, 
     if (Array.isArray(ward)) {
       where.ward = { in: ward };
     } else {
-      where.ward = { contains: ward };
+      where.ward = { contains: ward, mode: "insensitive" };
     }
   }
 

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback, lazy, Suspense } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import L from "../utils/leafletSetup.js";
+
+const MapLibreCityMap = lazy(() => import("../components/maps/MapLibreCityMap.jsx"));
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
 import "leaflet.markercluster/dist/MarkerCluster.css";
@@ -274,8 +276,8 @@ export default function IssueMap() {
   const [apiFailed, setApiFailed] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Demo mode state: "ALL" (Real + Demo), "REAL" (Real only), "DEMO" (Demo only)
-  const [dataSource, setDataSource] = useState("ALL");
+  // Real database issues by default (never mix fake coordinates unless toggled)
+  const [dataSource, setDataSource] = useState("REAL");
 
   // Filter states
   const [statusFilter, setStatusFilter] = useState("");
@@ -287,7 +289,8 @@ export default function IssueMap() {
   const [showResolved, setShowResolved] = useState(false);
   const [assignedOnly, setAssignedOnly] = useState(false);
 
-  // Map layer controls — Google Maps is the primary default provider
+  // Map layer controls — 3D MapLibre GL JS + 2D Leaflet fallback
+  const [map3DMode, setMap3DMode] = useState(true);
   const [baseMap, setBaseMap] = useState("googleRoadmap");
   const [googleEmbedMode, setGoogleEmbedMode] = useState(false);
   const [heatOn, setHeatOn] = useState(false);
@@ -1045,6 +1048,24 @@ export default function IssueMap() {
             ))}
           </select>
 
+          {/* 3D MapLibre Smart City Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setMap3DMode((m) => !m);
+              setGoogleEmbedMode(false);
+            }}
+            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              map3DMode && !googleEmbedMode
+                ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200 shadow-lg shadow-cyan-500/20"
+                : "border-white/10 bg-slate-900/70 text-slate-300 hover:bg-slate-800"
+            }`}
+            title="Switch between 3D MapLibre City View and 2D Leaflet Map"
+          >
+            <MapIcon className="h-3.5 w-3.5" />
+            <span>{map3DMode && !googleEmbedMode ? "3D City Map" : "2D Map"}</span>
+          </button>
+
           {/* Native Google Maps Embed Toggle */}
           <button
             type="button"
@@ -1154,8 +1175,25 @@ export default function IssueMap() {
               }&z=${selectedIssue ? 16 : 13}&output=embed`}
             />
           </div>
+        ) : map3DMode ? (
+          <div className="relative z-0 h-full w-full flex-1 min-h-[500px]">
+            <Suspense
+              fallback={
+                <div className="flex h-full min-h-[500px] items-center justify-center bg-[#050817] text-xs text-cyan-300">
+                  Loading 3D Smart City MapLibre Canvas...
+                </div>
+              }
+            >
+              <MapLibreCityMap
+                issues={filteredIssues}
+                selectedIssue={selectedIssue}
+                onSelectIssue={setSelectedIssue}
+                onFallback2D={() => setMap3DMode(false)}
+              />
+            </Suspense>
+          </div>
         ) : (
-          /* Leaflet Google Maps Canvas */
+          /* Leaflet 2D Fallback Canvas */
           <div
             ref={boxRef}
             id="civicfix-google-map"

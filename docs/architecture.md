@@ -1,27 +1,23 @@
-
-# CivicFixAI – System Architecture
+# CivicFix AI – System Architecture
 
 ```mermaid
 flowchart TD
-    A[Citizen] --> F[React + Vite Frontend]
+    A[Citizen] --> F[React 18 + Vite + 3D R3F + MapLibre + GSAP]
     B[Administrator] --> F
     C[Ward Engineer] --> F
 
-    F -->|Axios + JWT| G[Express REST API]
+    F -->|Axios + JWT| G[Express REST API / Vercel Serverless]
 
-    G --> H[Authentication & Authorization]
-    G --> I[Issue Management]
-    G --> J[Analytics Services]
-    G --> K[AI Services]
+    G --> H[JWT Auth & Role Guards]
+    G --> I[Issue & Ad Management]
+    G --> J[Analytics & Audit Logs]
+    G --> K[Multilingual NLP Triage]
 
-    H --> L[(Prisma ORM + SQLite)]
+    H --> L[(Prisma 6 + Neon PostgreSQL)]
     I --> L
     J --> L
     K --> L
 
-    K --> M[NLP Classifier]
-    K --> N[AI Chat Assistant]
-
-    I --> O[Image Uploads]
+    I --> O[Cloudinary Persistent Image Storage]
     I --> P[Issue Status History]
 ```

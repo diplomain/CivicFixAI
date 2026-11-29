@@ -79,7 +79,7 @@ export default function GlassSidebar({ counts = {} }) {
 
   return (
     <aside
-      className={`relative isolate hidden lg:flex flex-col rounded-3xl border border-white/10 bg-[#10172A]/80 p-4 backdrop-blur-2xl shadow-2xl transition-all duration-300 shrink-0 my-3 ml-4 h-[calc(100vh-1.5rem)] sticky top-3 select-none ${
+      className={`cf-role-sidebar relative isolate hidden lg:flex flex-col rounded-3xl border border-white/10 bg-[#10172A]/80 p-4 backdrop-blur-2xl shadow-2xl transition-all duration-300 shrink-0 my-3 ml-4 h-[calc(100vh-1.5rem)] sticky top-3 select-none ${
         collapsed ? "w-20" : "w-64"
       }`}
     >

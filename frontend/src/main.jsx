@@ -7,6 +7,8 @@ import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { PWAProvider } from "./context/PWAContext.jsx";
 import "./index.css";
+import "./styles/role-themes.css";
+import "./styles/citizen-portal.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
