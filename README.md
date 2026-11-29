@@ -1,50 +1,373 @@
-# CivicFix AI – Immersive Smart City Grievance & Operations Platform
+# 🏙️ CivicFix AI
+### Smart City. Smarter Solutions.
 
 <p align="center">
-  <strong>Building Smarter Cities, Together.</strong>
+  <b>An AI-powered Smart City Civic Issue Reporting and Infrastructure Management Platform</b>
 </p>
 
-A full-stack smart city grievance management platform connecting Citizens, Municipal Administrators, and Field Engineers with role-based glassmorphism dashboards, an interactive 3D Bengaluru homepage, MapLibre 3D GIS mapping, Neon PostgreSQL via Prisma 6, and Cloudinary persistent media storage.
+<p align="center">
+  Connecting Citizens, Administrators and Field Engineers through Intelligent Technology.
+</p>
 
-## Key Features
+<p align="center">
+  <img src="https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
+  <img src="https://img.shields.io/badge/Database-Neon%20PostgreSQL-00E599?style=for-the-badge&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/ORM-Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" />
+</p>
 
-- **Immersive 3D Homepage**: Procedural Bengaluru-inspired React Three Fiber / Three.js city twin, GSAP ScrollTrigger choreography, Framer Motion micro-interactions, WebGL fallback, and live PostgreSQL telemetry.
-- **3D Smart City Map**: MapLibre GL JS 3D ward extrusions and color-coded complaint pins with 2D Leaflet fallback and accessible list view.
-- **Role-Based Glassmorphism Themes**:
-  - **Admin**: Royal Navy & Gold Command Center + Advertisement Management.
-  - **Citizen**: Emerald & Teal Light Glassmorphism Portal + Citizen-Only 16:9 Sponsored Video Cards.
-  - **Engineer**: Indigo & Cyan Field Operations Workspace.
-- **Transparent AI Triage & Duplicate Radar**: Deterministic multilingual NLP classification across 14 languages (with explicit review disclaimer) and 100-meter proximity duplicate detection.
-- **Production Security & Storage**: `bcryptjs` password hashing, JWT role guards, Helmet headers, rate limiting, magic-byte upload validation, Cloudinary production storage, and Vercel single-project serverless configuration.
+<p align="center">
+  <a href="ADD_LIVE_WEBSITE_URL">🌐 Live Website</a> •
+  <a href="ADD_VIDEO_DEMO_URL">🎬 Watch Demo</a> •
+  <a href="#-features">✨ Features</a> •
+  <a href="#-installation">🚀 Installation</a>
+</p>
 
-## Technology Stack
+---
 
-- **Frontend**: React 18, Vite 6, Tailwind CSS 4, Three.js / `@react-three/fiber`, `maplibre-gl`, Leaflet, GSAP, Framer Motion, Recharts, `i18next`.
-- **Backend**: Node.js (ESM), Express 4, Prisma 6, `bcryptjs`, `jsonwebtoken`, `helmet`, `express-rate-limit`, `multer`.
-- **Database**: Neon PostgreSQL (`DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` direct migrations).
-- **Storage & Hosting**: Cloudinary image storage + Vercel (`vercel.json` + `api/index.js`).
+# 🌆 About CivicFix AI
 
-## Local Setup
+CivicFix AI is a modern smart city platform designed to improve the way citizens report civic problems and how city authorities manage and resolve them.
 
-1. Copy `.env.example` and `backend/.env.example` to `.env` / `backend/.env` and fill in your Neon PostgreSQL, `JWT_SECRET`, and Cloudinary credentials.
-2. Install dependencies:
-   ```bash
-   npm --prefix backend install
-   npm --prefix frontend install
-   ```
-3. Validate & migrate database:
-   ```bash
-   cd backend
-   npx prisma generate --schema=prisma/schema.prisma
-   npx prisma migrate deploy --schema=prisma/schema.prisma
-   ```
-4. Run locally:
-   ```bash
-   npm run dev:backend
-   npm run dev:frontend
-   ```
+Traditional civic complaint systems can be slow, disconnected and difficult to track.
 
-## Production Verification Checklist
+CivicFix AI brings citizens, administrators and engineers together through one centralized digital platform.
 
-- Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`, `CLIENT_ORIGIN`, `VITE_API_URL=/api`, and `CLOUDINARY_*` in Vercel Project Settings.
-- Verify `GET /api/health` returns `{"status":"ok","database":"connected","storage":"cloudinary"}`.
+Citizens can report infrastructure problems, administrators can monitor and manage complaints, and engineers can handle assigned maintenance tasks.
+
+**Our vision:** Make cities smarter, cleaner, safer and more responsive through technology.
+
+---
+
+# 🎬 Website Demo
+
+Explore the CivicFix AI platform through our website walkthroughs.
+
+### Video 1 – Platform Walkthrough
+
+[▶ Watch CivicFix AI Video 1](frontend/public/video.mp4)
+
+### Video 2 – Website Experience
+
+[▶ Watch CivicFix AI Video 2](frontend/public/video1.mp4)
+
+**Live Website:** [Open CivicFix AI](ADD_LIVE_WEBSITE_URL)
+
+---
+
+# 🖥️ Website Screenshots
+
+### 01. Smart City Experience
+
+<p align="center">
+  <img src="frontend/screenshots/city.png" width="100%" alt="CivicFix Smart City Interface"/>
+</p>
+
+### 02. Admin Dashboard
+
+<p align="center">
+  <img src="frontend/screenshots/admin.png" width="100%" alt="CivicFix Admin Dashboard"/>
+</p>
+
+### 03. Home Page
+
+<p align="center">
+  <img src="frontend/screenshots/h.png" width="100%" alt="CivicFix Home Page"/>
+</p>
+
+### 04. Platform Preview
+
+<p align="center">
+  <img src="frontend/screenshots/image.png" width="100%" alt="CivicFix Website Preview"/>
+</p>
+
+---
+
+# ✨ Features
+
+## 👨‍👩‍👧 Citizen Portal
+
+- User registration and authentication.
+- Submit civic complaints.
+- Upload issue images.
+- Track reported issues.
+- View complaint status.
+- Access a modern responsive interface.
+
+## 🛡️ Admin Dashboard
+
+- Centralized complaint management.
+- Monitor reported civic issues.
+- Manage users and operational workflows.
+- Track complaint progress.
+- View city-level information.
+
+## 👷 Engineer Dashboard
+
+- View assigned civic tasks.
+- Monitor assigned issues.
+- Update task progress.
+- Manage maintenance workflows.
+
+## 🗺️ Smart City & Maps
+
+- Visualize reported civic issues.
+- Location-based issue management.
+- Interactive map experience.
+- Better understanding of city infrastructure problems.
+
+## 🤖 AI Integration
+
+- AI-assisted civic issue workflows.
+- Intelligent assistance through integrated AI services.
+- Potential for automated issue classification and prioritization.
+
+## ☁️ Cloud & Media Management
+
+- Cloud-based image management.
+- Organized backend services.
+- Database-backed application workflows.
+
+---
+
+# 🛠️ Technology Stack
+
+| Category | Technology |
+|---|---|
+| Frontend | React.js |
+| Build Tool | Vite |
+| Styling | CSS |
+| Backend | Node.js |
+| API Framework | Express.js |
+| Database | Neon PostgreSQL |
+| ORM | Prisma |
+| Image Management | Cloudinary |
+| AI Services | Integrated AI service |
+| Deployment | Vercel |
+| Version Control | Git & GitHub |
+
+---
+
+# 🏗️ System Architecture
+
+```text
+                 CIVICFIX AI
+                      |
+          +-----------+-----------+
+          |                       |
+      CITIZENS                  ADMINS
+          |                       |
+          +-----------+-----------+
+                      |
+               REACT FRONTEND
+                  + VITE
+                      |
+                 REST APIs
+                      |
+              NODE.JS + EXPRESS
+                      |
+              +-------+-------+
+              |               |
+          PRISMA ORM       AI SERVICES
+              |
+       NEON POSTGRESQL
+              |
+         CLOUDINARY
+        IMAGE STORAGE
+```
+
+---
+
+# 📂 Project Structure
+
+```text
+CivicFixAI/
+│
+├── api/
+│
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   └── schema.prisma
+│   │
+│   ├── scripts/
+│   └── src/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── routes/
+│       └── services/
+│
+├── frontend/
+│   ├── public/
+│   │   ├── video.mp4
+│   │   └── video1.mp4
+│   │
+│   ├── screenshots/
+│   │   ├── admin.png
+│   │   ├── city.png
+│   │   ├── h.png
+│   │   └── image.png
+│   │
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       ├── styles/
+│       ├── App.jsx
+│       └── main.jsx
+│
+├── docs/
+│   └── architecture.md
+│
+├── README.md
+├── package.json
+├── vercel.json
+└── .gitignore
+```
+
+---
+
+# 🚀 Installation & Setup
+
+## Prerequisites
+
+Install the following:
+
+- Node.js and npm
+- Git
+- Neon PostgreSQL account
+- Cloudinary account (if using cloud image uploads)
+- Required AI API credentials (if enabled)
+
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/diplomain/CivicFixAI.git
+```
+
+```bash
+cd CivicFixAI
+```
+
+## 2. Install Frontend Dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+## 3. Install Backend Dependencies
+
+Open another terminal:
+
+```bash
+cd backend
+npm install
+```
+
+## 4. Configure Environment Variables
+
+Create environment files based on the provided examples:
+
+```text
+.env.example
+backend/.env.example
+frontend/.env.example
+```
+
+Add the required credentials and configuration values to the corresponding local environment files.
+
+Configure your database URL, authentication secrets, Cloudinary credentials and AI service credentials where required.
+
+**Never upload actual API keys, passwords or production secrets to GitHub.**
+
+## 5. Generate Prisma Client
+
+From the backend directory:
+
+```bash
+npx prisma generate
+```
+
+Apply the appropriate database migrations after configuring the Neon database:
+
+```bash
+npx prisma migrate deploy
+```
+
+## 6. Start Development Servers
+
+Use the development scripts defined in the respective `package.json` files.
+
+Frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Backend:
+
+```bash
+cd backend
+npm run dev
+```
+
+---
+
+# 🌍 Deployment
+
+CivicFix AI is structured for deployment using Vercel and Neon PostgreSQL.
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend / API | Vercel |
+| Database | Neon PostgreSQL |
+| Image Storage | Cloudinary |
+| Source Code | GitHub |
+
+Deployment requires the appropriate environment variables, database configuration and production build settings.
+
+---
+
+# 🎯 Project Objectives
+
+1. Simplify civic complaint registration.
+2. Improve communication between citizens and authorities.
+3. Provide centralized issue monitoring.
+4. Support efficient engineer task management.
+5. Use AI and modern web technologies to improve civic workflows.
+
+---
+
+# 🔮 Future Enhancements
+
+- Advanced AI-powered complaint classification.
+- Automated complaint prioritization.
+- Real-time notifications.
+- Advanced city analytics.
+- Improved multilingual support.
+- Mobile application integration.
+- Predictive civic maintenance insights.
+
+---
+
+# 👨‍💻 Development
+
+**Project Name:** CivicFix AI
+
+**Domain:** Smart City / Artificial Intelligence / Full Stack Development
+
+**Repository:** [CivicFixAI](https://github.com/diplomain/CivicFixAI)
+
+**GitHub:** [diplomain](https://github.com/diplomain)
+
+---
+
+<p align="center">
+  <h2 align="center">🌍 Building Smarter Cities, Together.</h2>
+  <p align="center">
+    <b>CivicFix AI — Technology for Better Communities.</b>
+  </p>
+</p>
